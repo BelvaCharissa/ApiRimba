@@ -387,7 +387,14 @@ export default function Pantau() {
   );
 
   const filters = (
-    <div className="space-y-2.5">
+    <details className="group rounded-[14px] bg-white/5">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+        <span>
+          {t('Filters', 'Filter')} <span className="font-normal text-ink-3">· {windowH} {t('h', 'jam')}</span>
+        </span>
+        <span className="text-lg leading-none text-ink-3 group-open:rotate-45" aria-hidden="true">+</span>
+      </summary>
+    <div className="space-y-2.5 px-3 pb-3">
       <div>
         <p className="mb-1 text-xs font-semibold text-ink-2">{t('Detection window', 'Rentang deteksi')}</p>
         <Segmented
@@ -428,6 +435,7 @@ export default function Pantau() {
         hint={t(`${staticCount} hotspots at the same spot for 3+ days, likely gas flares or smelters, not land fires`, `${staticCount} titik di lokasi yang sama ≥ 3 hari, kemungkinan cerobong gas atau smelter, bukan kebakaran lahan`)}
       />
     </div>
+    </details>
   );
 
   const kpis = (

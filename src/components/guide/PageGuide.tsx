@@ -30,15 +30,15 @@ function markSeen(id: string) {
 }
 
 /**
- * Panduan langkah demi langkah per halaman: terbuka otomatis pada kunjungan pertama,
- * lalu bisa dibuka lagi kapan saja lewat tombol "Panduan".
+ * Panduan langkah demi langkah per halaman: dibuka lewat tombol "Panduan"
+ * (tidak muncul sendiri, kecuali `auto` diaktifkan).
  */
 export default function PageGuide({
   id,
   title,
   steps,
   buttonClassName = 'fixed bottom-5 left-5 z-[60]',
-  auto = true,
+  auto = false,
 }: {
   id: string;
   title: string;

@@ -36,8 +36,8 @@ export default function EmergencyBar() {
           </ol>
         </div>
       )}
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="grad-fire ml-auto flex h-12 items-center gap-2 rounded-full px-4 text-sm font-bold text-white shadow-float">
-        <IconAlert size={17} /> {t('Emergency', 'Darurat')}
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label={t('Emergency', 'Darurat')} className="grad-fire ml-auto flex h-12 min-w-12 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold text-white shadow-float xl:px-4">
+        <IconAlert size={17} /> <span className="hidden xl:inline">{t('Emergency', 'Darurat')}</span>
       </button>
     </div>
   );

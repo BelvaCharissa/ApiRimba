@@ -155,6 +155,21 @@ function SmokeCard({ model, step }: { model: SmokeModel; step: number }) {
   );
 }
 
+/** Bagian lipat: rincian tambahan tidak memenuhi panel sebelum diminta. */
+function Details({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="group rounded-[8px] bg-black/20">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        {title}
+        <span className="text-lg leading-none text-text-muted group-open:rotate-45" aria-hidden="true">
+          +
+        </span>
+      </summary>
+      <div className="px-1 pb-1">{children}</div>
+    </details>
+  );
+}
+
 /* ---------------- Tab: Dampak ---------------- */
 function ImpactTab({ onFocusVillage }: { onFocusVillage: (name: string) => void }) {
   const s = useSim();
@@ -166,7 +181,6 @@ function ImpactTab({ onFocusVillage }: { onFocusVillage: (name: string) => void 
   const first = villages.find((v) => v.etaHours !== null);
   const baseVill = new Map(base.villageRisks.map((v) => [v.villageName, v]));
   const pop = new Map((s.scenario?.villages ?? []).map((v) => [v.name, v.population]));
-  const km2Now = main.burnedByStep[Math.min(t, main.burnedByStep.length - 1)] ?? 0;
   const label = s.appliedRank ? BREAK_LABELS[s.appliedRank - 1] : null;
 
   return (
@@ -194,19 +208,6 @@ function ImpactTab({ onFocusVillage }: { onFocusVillage: (name: string) => void 
           )}
         </p>
       </header>
-
-      <div className="flex items-center justify-between rounded-[8px] bg-black/20 px-3 py-2.5 text-sm">
-        <span className="text-text-secondary">
-          {tr('Burned by', 'Sudah terbakar pada')} {stepToClock(t)}
-        </span>
-        <span className="num font-semibold">{nf(km2Now)} km²</span>
-      </div>
-
-      <CarbonCard main={main.carbon} base={s.withBreak ? base.carbon : null} />
-
-      {s.smokeModel && <SmokeCard model={s.smokeModel} step={t} />}
-
-      <VillageAlerts />
 
       {main.edge && (
         <p className="rounded-[8px] bg-black/20 px-3 py-2.5 text-sm leading-6 text-text-secondary">
@@ -273,6 +274,18 @@ function ImpactTab({ onFocusVillage }: { onFocusVillage: (name: string) => void 
           ))}
         </div>
       </section>
+
+      <div className="space-y-2">
+        <Details title={tr('Smoke forecast', 'Perkiraan asap')}>
+          {s.smokeModel ? <SmokeCard model={s.smokeModel} step={t} /> : <p className="text-sm text-text-secondary">{tr('Calculating...', 'Menghitung...')}</p>}
+        </Details>
+        <Details title={tr('Village alerts (mockup)', 'Peringatan desa (mockup)')}>
+          <VillageAlerts />
+        </Details>
+        <Details title={tr('CO₂ impact', 'Dampak CO₂')}>
+          <CarbonCard main={main.carbon} base={s.withBreak ? base.carbon : null} />
+        </Details>
+      </div>
 
       <p className="text-xs leading-5 text-text-muted">
         {tr(
@@ -713,7 +726,6 @@ export default function ResultsPanel(props: Props) {
   const tab = useSim((s) => s.tab);
   const set = useSim((s) => s.set);
   const has = useSim((s) => s.baseline !== null);
-  const recCount = useSim((s) => s.recommendations.length);
   return (
     <div>
       {!props.hideTabs && (
@@ -723,10 +735,11 @@ export default function ResultsPanel(props: Props) {
           onChange={(v) => set({ tab: v })}
           options={[
             { value: 'dampak', label: tr('Impact', 'Dampak') },
-            { value: 'sekat', label: recCount ? tr(`Breaks (${recCount})`, `Sekat (${recCount})`) : tr('Breaks', 'Sekat') },
+            { value: 'sekat', label: tr('Breaks', 'Sekat') },
             { value: 'respons', label: tr('Response', 'Respons') },
             { value: 'briefing', label: 'Briefing' },
           ]}
+          size="sm"
           className="mb-5"
         />
       )}

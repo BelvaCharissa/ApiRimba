@@ -660,7 +660,7 @@ export default function Simulator() {
             {planMode && plan ? <PlanScrubber plan={plan} /> : <TimeScrubber disabled={!s.baseline} />}
           </div>
           <div className="rounded-t-[20px] glass px-3 pb-2 pt-3">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 pr-16">
               <Segmented
                 label={t('Panel section', 'Bagian panel')}
                 value={sheet}

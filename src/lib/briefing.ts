@@ -49,7 +49,9 @@ PRIORITY ACTIONS
 (3-5 items, each starting with "- ", most urgent first)
 NOTES
 (1 sentence: model assumptions and underground peat fire risk if relevant)
-- 200 words maximum.`;
+- 200 words maximum.
+- Write everything in English: "Sekat X" is "Firebreak X", LU/LS are N/S, BT/BB are E/W, "jiwa" is "people",
+  and numbers use a decimal point (53.3, not 53,3).`;
 
 export function briefingSystem(lang: 'en' | 'id' | undefined): string {
   return lang === 'en' ? BRIEFING_SYSTEM_EN : BRIEFING_SYSTEM;
