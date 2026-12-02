@@ -10,6 +10,8 @@ import {
   setWorkerUrl,
 } from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
+import { atOf } from '@/lib/hotspot-time';
+import { useTheme } from '@/components/i18n/ThemeProvider';
 import { type BantuanResponse, SERVICE_LABEL, WATER_LABEL } from '@/lib/bantuan';
 import { AGE_BANDS, type CityAir, ISPU, type NatHotspot } from '@/lib/pantau';
 import { SCENARIOS } from '@/lib/scenario';
@@ -60,6 +62,7 @@ export default function PantauMap({ items, cursor, air, provinceCounts, layers, 
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const [ready, setReady] = useState(false);
+  const { theme } = useTheme();
   const selectRef = useRef(onSelect);
   const onMapRef = useRef(onMap);
   useEffect(() => {
@@ -73,7 +76,10 @@ export default function PantauMap({ items, cursor, air, provinceCounts, layers, 
     try {
       map = new MlMap({
         container: ref.current,
-        style: process.env.NEXT_PUBLIC_MAP_STYLE_DARK || 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+        style:
+          theme === 'dark'
+            ? process.env.NEXT_PUBLIC_MAP_STYLE_DARK || 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
+            : process.env.NEXT_PUBLIC_MAP_STYLE_LIGHT || 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
         center: [117.5, -2.2],
         zoom: 4.1,
         minZoom: 3.2,
@@ -335,11 +341,13 @@ export default function PantauMap({ items, cursor, air, provinceCounts, layers, 
       onMapRef.current(map);
     });
     return () => {
+      setReady(false);
       onMapRef.current(null);
       map.remove();
       mapRef.current = null;
     };
-  }, []);
+    // peta dibuat ulang saat tema berganti
+  }, [theme]);
 
   // Titik panas: warna menurut umur deteksi relatif terhadap waktu yang ditampilkan.
   useEffect(() => {
@@ -348,7 +356,7 @@ export default function PantauMap({ items, cursor, air, provinceCounts, layers, 
     (map.getSource('hot') as GeoJSONSource).setData({
       type: 'FeatureCollection',
       features: items.map((h) => {
-        const ageH = (cursor - Date.parse(h.acquiredAt)) / 3600_000;
+        const ageH = (cursor - atOf(h)) / 3600_000;
         return {
           type: 'Feature' as const,
           properties: {

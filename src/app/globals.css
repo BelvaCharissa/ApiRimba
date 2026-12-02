@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './theme-light.css';
 
 /*
  * ApiRimba AI design system.
@@ -279,8 +280,30 @@ input[type='range'].range::-moz-range-thumb {
 
 /* aksen gradasi daun ke matahari: tombol utama, pil aktif, batang grafik */
 .grad-sun {
-  background-image: linear-gradient(100deg, #9be15d 0%, #ffd24a 100%);
-  color: #1a1300;
+  /* lebih lembut dari hijau-kuning neon: hijau daun ke kuning madu */
+  background-image: linear-gradient(100deg, #7cc255 0%, #dcb348 100%);
+  color: #14200f;
+}
+
+/* pudar tepi hero beranda */
+.hero-edge {
+  background-image: linear-gradient(90deg, rgba(6, 18, 12, 0.72) 0%, rgba(6, 18, 12, 0) 32%, rgba(6, 18, 12, 0) 68%, rgba(6, 18, 12, 0.72) 100%);
+}
+@media (max-width: 1023px) {
+  .hero-edge {
+    background-image: linear-gradient(180deg, #0b1d15 0%, rgba(6, 18, 12, 0) 18%, rgba(6, 18, 12, 0) 75%, #0b1d15 100%);
+  }
+}
+/* tema terang: tanpa kabut putih; teks di atas foto dibuat putih dengan bayangan tipis */
+html[data-theme='light'] .hero-edge {
+  background-image: none;
+}
+html[data-theme='light'] .hero-on-photo :is(h1, p) {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+html[data-theme='light'] .hero-on-photo p {
+  color: rgba(255, 255, 255, 0.92);
 }
 
 /* aksen api dari logo: oranye ke merah (lapor, bahaya, api) */
@@ -457,4 +480,12 @@ input[type='range'].range::-moz-range-thumb {
   .showcase-progress {
     animation: none;
   }
+}
+
+/* pudar di bawah header yang menimpa peta: gelap di tema gelap, putih di tema terang */
+.header-fade {
+  background-image: linear-gradient(180deg, rgba(6, 18, 12, 0.75), rgba(6, 18, 12, 0));
+}
+html[data-theme='light'] .header-fade {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
 }

@@ -48,7 +48,7 @@ export function StatusPill({ status }: { status: PublicReport['status'] }) {
   const t = useT();
   const map = {
     verified: { cls: 'grad-sun', text: t('Verified by officer', 'Diverifikasi petugas') },
-    matched: { cls: 'bg-[#2fb67c]/20 text-[#6fdca8]', text: t('Matched with satellite', 'Cocok dengan satelit') },
+    matched: { cls: 'bg-[#2fb67c]/20 text-ok-ink', text: t('Matched with satellite', 'Cocok dengan satelit') },
     pending: { cls: 'bg-white/10 text-ink-2', text: t('Waiting for officer', 'Menunggu petugas') },
   } as const;
   const m = map[status];
@@ -80,7 +80,7 @@ export default function ReportList({ reports, compact = false }: { reports: Publ
             <p className="mt-1.5 line-clamp-3 text-sm leading-6 text-ink-2">{r.description}</p>
             <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
               {r.ai_label && (
-                <span className={`rounded-full px-2 py-0.5 ${['fire', 'smoke', 'burnt'].includes(r.ai_label) ? 'bg-[#ff7a2f]/15 text-[#ffab70]' : 'bg-white/10 text-ink-3'}`}>
+                <span className={`rounded-full px-2 py-0.5 ${['fire', 'smoke', 'burnt'].includes(r.ai_label) ? 'bg-[#ff7a2f]/15 text-alert-ink' : 'bg-white/10 text-ink-3'}`}>
                   {ai(r.ai_label)}
                 </span>
               )}

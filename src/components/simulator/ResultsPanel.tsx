@@ -13,6 +13,7 @@ import { BREAK_COLORS, BREAK_LABELS, breakSentence, describeBreak, fmtCoord, ign
 import { locale, t as tr } from '@/lib/i18n';
 import type { PlanSet, ResponsePlan } from '@/lib/response/types';
 import { FIREBREAK_BUILD_HOURS, RISK_THRESHOLDS, STEP_MINUTES } from '@/lib/sim/params';
+import Tip from '@/components/ui/Tip';
 import { useSim } from '@/stores/simStore';
 
 const LEVEL_RULES = () =>
@@ -33,7 +34,9 @@ function CarbonCard({ main, base }: { main: CarbonEstimate; base: CarbonEstimate
     <section aria-labelledby="karbon-h" className="rounded-[8px] border border-line bg-black/20 px-3 py-3 text-sm">
       <div className="flex items-baseline justify-between gap-3">
         <h3 id="karbon-h" className="font-semibold text-text-secondary">
-          {tr('Potential CO₂ released', 'Potensi CO₂ dilepas')}
+          <Tip tip={tr('Burned area per land type times the default IPCC emission factor. Peat releases the most. An order of magnitude, not an official inventory.', 'Luas terbakar per jenis lahan dikali faktor emisi bawaan IPCC. Gambut melepas paling banyak. Angka orde besaran, bukan inventarisasi resmi.')}>
+            {tr('Potential CO₂ released', 'Potensi CO₂ dilepas')}
+          </Tip>
         </h3>
         <span className="num text-lg font-bold text-text-primary">≈ {nfRough(main.tCO2)} t</span>
       </div>
@@ -615,7 +618,11 @@ function BriefTab({ onBriefing, onSave, saving }: { onBriefing: () => void; onSa
       {/* Angka kunci: selalu jelas tanpa/dengan sekat */}
       <dl className="grid grid-cols-2 gap-2 text-sm">
         <div className="rounded-[8px] bg-black/20 p-3">
-          <dt className="text-xs text-text-muted">{tr('Burned without a firebreak', 'Luas terbakar tanpa sekat')}</dt>
+          <dt className="text-xs text-text-muted">
+            <Tip tip={tr('Area burned after 12 hours if nobody builds a firebreak. This is the baseline the firebreaks are compared to.', 'Luas terbakar setelah 12 jam bila tidak ada sekat. Ini pembanding untuk semua sekat.')}>
+              {tr('Burned without a firebreak', 'Luas terbakar tanpa sekat')}
+            </Tip>
+          </dt>
           <dd className="num mt-0.5 text-lg font-semibold">{nf(s.baseline?.burnedKm2 ?? 0)} km²</dd>
         </div>
         <div className="rounded-[8px] bg-black/20 p-3">

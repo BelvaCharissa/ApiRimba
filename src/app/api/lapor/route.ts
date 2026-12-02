@@ -65,7 +65,7 @@ export async function GET() {
     review_note: r.review_note ?? null,
     photo_url: base + photo_path,
   }));
-  return Response.json({ reports, storage: 'supabase' }, { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json({ reports, storage: 'supabase' }, { headers: { 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=60' } });
 }
 
 const finite = (v: FormDataEntryValue | null) => {

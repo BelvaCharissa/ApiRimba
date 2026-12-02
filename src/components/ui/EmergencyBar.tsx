@@ -24,7 +24,7 @@ export default function EmergencyBar() {
           <div className="mt-3 grid grid-cols-2 gap-2">
             {HOTLINES.slice(0, 3).map((h) => (
               <a key={h.number} href={`tel:${h.number}`} className="rounded-[12px] bg-white/10 px-3 py-2.5 text-sm font-bold">
-                <span className="num block text-lg text-[#ffab70]">{h.number}</span>
+                <span className="num block text-lg text-alert-ink">{h.number}</span>
                 {h.label}
               </a>
             ))}

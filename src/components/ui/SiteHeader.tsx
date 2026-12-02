@@ -6,6 +6,7 @@ import { useViewer } from '@/components/auth/useViewer';
 import { useLang } from '@/components/i18n/LangProvider';
 import { IconAlert, IconUser } from './icons';
 import { Logo } from './Logo';
+import ThemeToggle from './ThemeToggle';
 
 /**
  * Navigasi yang sama di semua tab: logo, pil kaca di tengah (tab aktif bergradasi daun-matahari),
@@ -72,9 +73,10 @@ export default function SiteHeader({ cta = true }: { dark?: boolean; cta?: boole
             <Link
               key={l.href}
               href={l.href}
+              data-guide={`nav:${l.href}`}
               aria-current={active ? 'page' : undefined}
               className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
-                active ? 'grad-sun' : 'text-white/75 hover:bg-white/10 hover:text-white'
+                active ? 'grad-sun' : 'text-ink-2 hover:bg-white/10 hover:text-ink'
               }`}
             >
               {l.label}
@@ -90,12 +92,13 @@ export default function SiteHeader({ cta = true }: { dark?: boolean; cta?: boole
               role="radio"
               aria-checked={lang === l}
               onClick={() => lang !== l && setLang(l)}
-              className={`rounded-full px-2.5 py-1.5 uppercase transition-colors ${lang === l ? 'bg-white text-[#0b1d15]' : 'text-white/70 hover:text-white'}`}
+              className={`rounded-full px-2.5 py-1.5 uppercase transition-colors ${lang === l ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink'}`}
             >
               {l}
             </button>
           ))}
         </div>
+        <ThemeToggle />
         <AccountButton />
         {cta && canReport && (
           <Link
@@ -135,7 +138,7 @@ function AccountButton() {
       href="/akun"
       aria-label={t(`Account: ${label}`, `Akun: ${label}`)}
       title={label}
-      className={`grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold uppercase ${path === '/akun' ? 'grad-sun' : 'glass text-white hover:bg-white/10'}`}
+      className={`grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold uppercase ${path === '/akun' ? 'grad-sun' : 'glass text-ink hover:bg-white/10'}`}
     >
       {label.trim().charAt(0)}
     </Link>

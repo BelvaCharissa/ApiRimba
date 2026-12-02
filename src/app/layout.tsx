@@ -5,6 +5,9 @@ import ChatWidget from '@/components/chat/ChatWidget';
 import EmergencyBar from '@/components/ui/EmergencyBar';
 import OfflineManager from '@/components/offline/OfflineManager';
 import { LangProvider } from '@/components/i18n/LangProvider';
+import { ThemeProvider } from '@/components/i18n/ThemeProvider';
+import { cookies } from 'next/headers';
+import { parseTheme, THEME_COOKIE } from '@/lib/theme';
 import { getLang } from '@/lib/i18n-server';
 import './globals.css';
 
@@ -25,19 +28,25 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0b1d15',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f6f8f2' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b1d15' },
+  ],
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await getLang();
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang={lang} className={`${jakarta.variable} h-full antialiased`}>
+    <html lang={lang} data-theme={theme} className={`${jakarta.variable} h-full antialiased`}>
       <body className="min-h-full">
         <LangProvider lang={lang}>
-          <OfflineManager />
-          {children}
-          <ChatWidget />
-          <EmergencyBar />
+          <ThemeProvider theme={theme}>
+            <OfflineManager />
+            {children}
+            <ChatWidget />
+            <EmergencyBar />
+          </ThemeProvider>
         </LangProvider>
       </body>
     </html>

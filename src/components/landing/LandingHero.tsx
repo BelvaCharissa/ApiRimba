@@ -6,6 +6,7 @@ import { useT } from '@/components/i18n/LangProvider';
 import { IconArrowRight } from '@/components/ui/icons';
 import TimeBar, { type Speed } from '@/components/simulator/TimeBar';
 import SiteHeader from '@/components/ui/SiteHeader';
+import Tip from '@/components/ui/Tip';
 import { compass, LEVEL_COLOR, LEVEL_LABEL, nf } from '@/lib/format';
 import { ignitionPoint } from '@/lib/geo';
 import { paintFire } from '@/lib/render';
@@ -32,6 +33,12 @@ const glass = 'glass rounded-[20px]';
 
 export default function LandingHero() {
   const tr = useT();
+  const statTips = [
+    tr('Area the fire has covered by this hour, averaged over 12 simulation runs.', 'Luas yang sudah terbakar pada jam ini, rata-rata dari 12 kali simulasi.'),
+    tr('Villages the fire is likely to reach within 12 hours.', 'Desa yang kemungkinan terkena api dalam 12 jam.'),
+    tr('Hours until the fire arrives at the first village. This is the time left to evacuate.', 'Jam sampai api tiba di desa pertama. Itulah sisa waktu untuk evakuasi.'),
+    tr('Share of the 12 simulation runs in which that village burned.', 'Persentase dari 12 simulasi yang membuat desa itu terbakar.'),
+  ];
   const [data, setData] = useState<ScenarioData | null>(null);
   const [wind, setWind] = useState<number>(225);
   const [t, setT] = useState(0);
@@ -122,7 +129,7 @@ export default function LandingHero() {
   const dryness = data ? `${Math.round(data.defaultDryness * 100)}%` : '-';
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#0b1d15] text-white lg:m-3 lg:min-h-[calc(100svh-24px)] lg:rounded-[28px]">
+    <section className="relative isolate overflow-hidden bg-paper text-ink lg:m-3 lg:min-h-[calc(100svh-24px)] lg:rounded-[28px]">
       {/* latar: foto satelit + api hasil simulasi */}
       <div className="absolute inset-x-0 top-[200px] -z-10 h-[640px] lg:inset-0 lg:h-auto">
         <svg
@@ -160,6 +167,10 @@ export default function LandingHero() {
               // label ke kiri untuk desa di sisi kanan, atau di bagian bawah (agar tidak tertutup kontrol waktu di tengah bawah)
               const flip = p.x > AREA.x + AREA.w * 0.7 || p.y > AREA.y + AREA.h * 0.75;
               const bx = flip ? p.x - w - 22 : p.x + 22;
+              // desa aman di sisi bawah: cukup titik, labelnya akan tertutup panel dan bilah waktu
+              if (r?.etaHours == null && flip) {
+                return <circle key={v.name} cx={p.x} cy={p.y} r="9" fill="#ffffff" stroke="#0b1d15" strokeWidth="3" />;
+              }
               return (
                 <g key={v.name}>
                   <line x1={p.x} y1={p.y} x2={flip ? bx + w : bx} y2={p.y} stroke="#fff" strokeOpacity="0.7" strokeWidth="2" />
@@ -183,8 +194,8 @@ export default function LandingHero() {
             </g>
           )}
         </svg>
-        {/* gelap di tepi agar panel terbaca; bukan efek kilau */}
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(6,18,12,.72)_0%,rgba(6,18,12,0)_32%,rgba(6,18,12,0)_68%,rgba(6,18,12,.72)_100%)] max-lg:bg-[linear-gradient(180deg,#0b1d15_0%,rgba(6,18,12,0)_18%,rgba(6,18,12,0)_75%,#0b1d15_100%)]" />
+        {/* pudar di tepi agar panel terbaca; terang di tema terang, gelap di tema gelap */}
+        <div className="hero-edge pointer-events-none absolute inset-0" />
       </div>
 
       <div className="flex min-h-[inherit] flex-col px-4 pb-4 pt-4 sm:px-6 lg:px-7 lg:pb-6">
@@ -192,10 +203,10 @@ export default function LandingHero() {
           <SiteHeader cta={false} />
         </div>
 
-        <div className="mt-6 grid flex-1 grid-cols-[minmax(0,1fr)] gap-3 lg:mt-8 lg:grid-cols-[360px_1fr_320px] lg:gap-5">
+        <div className="keep-dark mt-6 grid flex-1 grid-cols-[minmax(0,1fr)] gap-3 lg:mt-8 lg:grid-cols-[360px_1fr_320px] lg:gap-5">
           {/* kolom kiri */}
           <div className="flex flex-col gap-3">
-            <div className="mb-[500px] lg:mb-1">
+            <div className="hero-on-photo mb-[500px] lg:mb-1">
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
                 <span className="grad-sun rounded-full px-2.5 py-1">{tr('Sample scenario', 'Skenario contoh')}</span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#b3261e] px-2.5 py-1">
@@ -213,6 +224,7 @@ export default function LandingHero() {
               </p>
               <Link
                 href="/coba"
+                data-guide="home-try"
                 className="mt-5 inline-flex h-12 items-center gap-2 rounded-full grad-sun px-5 text-[15px] font-bold text-[#1a1300] shadow-float transition-[filter,transform] hover:brightness-105 active:translate-y-px"
               >
                 {tr('Try the map now', 'Coba peta sekarang')}
@@ -242,7 +254,7 @@ export default function LandingHero() {
                   />
                 </svg>
               </div>
-              <div role="radiogroup" aria-label={tr('Wind direction', 'Arah angin')} className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-black/25 p-1">
+              <div role="radiogroup" data-guide="home-wind" aria-label={tr('Wind direction', 'Arah angin')} className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-black/25 p-1">
                 {WINDS.map((w) => (
                   <button
                     key={w.value}
@@ -263,7 +275,11 @@ export default function LandingHero() {
               </div>
               <dl className="mt-3 grid grid-cols-2 gap-2">
                 <div className="rounded-[12px] bg-black/25 p-3">
-                  <dt className="text-xs text-white/60">{tr('Peat dryness', 'Kekeringan gambut')}</dt>
+                  <dt className="text-xs text-white/60">
+                    <Tip tip={tr('How dry the peat layer is. Drier peat burns longer and can smoulder under a shallow firebreak.', 'Seberapa kering lapisan gambut. Gambut kering menyala lebih lama dan bisa membara di bawah sekat yang dangkal.')}>
+                      {tr('Peat dryness', 'Kekeringan gambut')}
+                    </Tip>
+                  </dt>
                   <dd className="num mt-1 text-xl font-semibold">{dryness}</dd>
                 </div>
                 <div className="rounded-[12px] bg-black/25 p-3">
@@ -281,7 +297,7 @@ export default function LandingHero() {
               <p className="mt-2 text-[15px] leading-6 text-white/85">
                 {first ? (
                   <>
-                    {tr(`Wind ${WIND_MS} m/s from the ${compass(wind)}.`, `Angin ${WIND_MS} m/s dari ${compass(wind)}.`)} <b className="text-[#ffd24a]">{first.villageName}</b>{' '}
+                    {tr(`Wind ${WIND_MS} m/s from the ${compass(wind)}.`, `Angin ${WIND_MS} m/s dari ${compass(wind)}.`)} <b className="text-sun">{first.villageName}</b>{' '}
                     {tr('is reached first, about', 'terjangkau pertama, sekitar')} <b className="num">{tr(`${nf(first.etaHours ?? 0)} h`, `${nf(first.etaHours ?? 0)} jam`)}</b>{' '}
                     {tr('from the ignition point. Prepare the way out before then.', 'dari titik awal. Siapkan jalur keluar sebelum itu.')}
                   </>
@@ -294,7 +310,7 @@ export default function LandingHero() {
 
           {/* tengah: bilah waktu, sama dengan simulator */}
           <div className="order-last flex items-end justify-center lg:order-none">
-            <div className={`${glass} w-full max-w-[640px] px-4 py-3 shadow-float`}>
+            <div data-guide="home-time" className={`${glass} w-full max-w-[640px] px-4 py-3 shadow-float`}>
               <TimeBar
                 step={t}
                 playing={playing}
@@ -310,7 +326,7 @@ export default function LandingHero() {
           </div>
 
           {/* kolom kanan */}
-          <div className="flex flex-col gap-3">
+          <div data-guide="home-results" className="flex flex-col gap-3">
             <div className={`${glass} p-4`}>
               <p className="text-sm font-semibold">{tr(`At hour ${hourNow}`, `Pada jam ke-${hourNow}`)}</p>
               <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-4">
@@ -319,9 +335,11 @@ export default function LandingHero() {
                   [tr('Villages reached', 'Desa terjangkau'), `${reachable.length} ${tr('of', 'dari')} ${risks.length || 4}`],
                   [tr('First village', 'Desa pertama'), first ? tr(`${nf(first.etaHours ?? 0)} h`, `${nf(first.etaHours ?? 0)} jam`) : '-'],
                   [tr('Chance of fire', 'Peluang kena'), first ? `${Math.round(first.burnProbability * 100)}%` : '-'],
-                ].map(([k, v]) => (
+                ].map(([k, v], i) => (
                   <div key={k}>
-                    <dt className="text-xs text-white/60">{k}</dt>
+                    <dt className="text-xs text-white/60">
+                      <Tip tip={statTips[i]}>{k}</Tip>
+                    </dt>
                     <dd className="num mt-0.5 text-xl font-semibold">{v}</dd>
                   </div>
                 ))}

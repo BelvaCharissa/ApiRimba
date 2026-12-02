@@ -23,6 +23,7 @@ import { type LocalBox, type SmokeModel, smokeField } from '@/lib/sim/smoke';
 import type { FirebreakRecommendation, VillageRisk } from '@/lib/sim/types';
 import type { FireResult, Layers } from '@/stores/simStore';
 import { t } from '@/lib/i18n';
+import { useTheme } from '@/components/i18n/ThemeProvider';
 
 export interface MapViewProps {
   scenario: ScenarioData | null;
@@ -227,7 +228,7 @@ export default function MapView(props: MapViewProps) {
     showBreaks = true,
     pickMode = false,
     onPick,
-    theme = 'dark',
+    theme: themeProp,
     onMap,
     showControls = true,
     initialPitch = 50,
@@ -236,6 +237,8 @@ export default function MapView(props: MapViewProps) {
     focus = null,
     smoke = null,
   } = props;
+  const { theme: appTheme } = useTheme();
+  const theme = themeProp ?? appTheme;
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);

@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { useT } from '@/components/i18n/LangProvider';
 import { useViewer } from '@/components/auth/useViewer';
-import PageGuide from '@/components/guide/PageGuide';
+import PageGuide, { type GuideGoal } from '@/components/guide/PageGuide';
 import { ArtCamera, ArtCheck, ArtOfficer, ArtPin } from '@/components/guide/art';
 import { IconAlert, IconCamera, IconCheck, IconClose, IconPin } from '@/components/ui/icons';
 import { Button, Spinner } from '@/components/ui/primitives';
@@ -17,6 +17,7 @@ import { locale } from '@/lib/i18n';
 import { stampTime, watermarkPhoto } from '@/lib/watermark';
 import { enqueueReport, isNetworkError, queueSupported } from '@/lib/offline/queue';
 import QueuedReports from './QueuedReports';
+import ReportLookup, { reportCode } from './ReportLookup';
 import ReportList, { type AiLabel, type PublicReport, StatusPill, useAiLabel } from './ReportList';
 
 const LocationPicker = dynamic(() => import('./LocationPicker'), { ssr: false, loading: () => <div className="skeleton h-[320px] rounded-[16px]" /> });
@@ -290,12 +291,35 @@ export default function LaporView() {
     },
   ];
 
+  const goals: GuideGoal[] = [
+    {
+      id: 'send',
+      label: t('Report a fire or smoke', 'Laporkan api atau asap'),
+      hint: t('Photo, place, send. Takes about a minute.', 'Foto, lokasi, kirim. Sekitar satu menit.'),
+      icon: <IconCamera size={20} />,
+      steps: [
+        { target: 'lapor-camera', title: t('1. Take a photo on the spot', '1. Foto langsung di lokasi'), body: t('Tap "Open camera". A live photo is trusted more than one from the gallery. Stay at a safe distance, upwind.', 'Ketuk "Buka kamera". Foto langsung lebih dipercaya daripada foto galeri. Tetap di jarak aman, melawan arah angin.') },
+        { target: 'lapor-location', title: t('2. Confirm the location', '2. Pastikan lokasinya'), body: t('Your GPS fills it in. Tap the map to move the pin to where the fire is. Only places in Indonesia are accepted.', 'GPS Anda mengisinya otomatis. Ketuk peta untuk memindahkan pin ke titik api. Hanya lokasi di Indonesia yang diterima.') },
+        { target: 'lapor-submit', title: t('3. Send it', '3. Kirim'), body: t('AI checks the photo, then an officer verifies it. You get a code (RP-xxxxxxxx) to check its status later.', 'AI memeriksa foto, lalu petugas memverifikasinya. Anda mendapat kode (RP-xxxxxxxx) untuk mengecek statusnya nanti.') },
+      ],
+    },
+    {
+      id: 'check',
+      label: t('Check a report I sent', 'Cek laporan yang saya kirim'),
+      hint: t('Enter the RP- code and see its status.', 'Masukkan kode RP- dan lihat statusnya.'),
+      icon: <IconCheck size={20} />,
+      steps: [
+        { target: 'lapor-check', title: t('Enter the report code', 'Masukkan kode laporan'), body: t('Type the code or tap an example. The status and the officer note appear below.', 'Ketik kodenya atau ketuk contoh. Status dan catatan petugas muncul di bawahnya.') },
+      ],
+    },
+  ];
+
   return (
     <div className="min-h-dvh bg-paper">
       <div className="grad-canopy">
         <SiteHeader cta={false} />
         <section className="mx-auto max-w-[1200px] px-4 pb-10 pt-8 sm:px-6">
-          <p className="text-sm font-semibold text-[#ff9a5c]">{t('Report a fire', 'Lapor api')}</p>
+          <p className="text-sm font-semibold text-ember">{t('Report a fire', 'Lapor api')}</p>
           <h1 className="mt-2 max-w-[760px] text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl">
             {t('Seen fire or smoke? Send a photo.', 'Melihat api atau asap? Kirim fotonya.')}
           </h1>
@@ -358,7 +382,7 @@ export default function LaporView() {
               {/* 1. foto */}
               <div>
                 <p className="text-sm font-semibold text-ink">
-                  1. {t('Photo', 'Foto')} <span className="text-[#ff9a5c]">*</span>
+                  1. {t('Photo', 'Foto')} <span className="text-ember">*</span>
                 </p>
                 {stamped || raw ? (
                   <div className="mt-2 overflow-hidden rounded-[16px] border border-line bg-black/30">
@@ -408,6 +432,7 @@ export default function LaporView() {
                     <div className="grid gap-2 sm:grid-cols-2">
                     <button
                       type="button"
+                      data-guide="lapor-camera"
                       onClick={() => setCamera(true)}
                       className="grad-fire flex min-h-32 flex-col items-center justify-center gap-2 rounded-[16px] p-4 text-center text-white transition-[filter] hover:brightness-110"
                     >
@@ -449,7 +474,7 @@ export default function LaporView() {
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-ink">
-                    2. {t('Location', 'Lokasi')} <span className="text-[#ff9a5c]">*</span>
+                    2. {t('Location', 'Lokasi')} <span className="text-ember">*</span>
                   </p>
                   <button
                     type="button"
@@ -459,7 +484,7 @@ export default function LaporView() {
                     {geoState === 'busy' ? <Spinner size={12} /> : <IconPin size={14} />} {t('Use my location', 'Pakai lokasi saya')}
                   </button>
                 </div>
-                <div className="mt-2">
+                <div className="mt-2" data-guide="lapor-location">
                   <LocationPicker value={pos} onChange={(lat, lon) => setPos({ lat, lon })} points={points} />
                 </div>
                 <p className={`num mt-1.5 text-xs ${place.state === 'outside' ? 'font-semibold text-danger-ink' : 'text-ink-3'}`}>
@@ -493,7 +518,7 @@ export default function LaporView() {
               {/* 4. keterangan */}
               <label className="block">
                 <span className="text-sm font-semibold text-ink">
-                  4. {t('Describe it', 'Keterangan')} <span className="text-[#ff9a5c]">*</span>
+                  4. {t('Describe it', 'Keterangan')} <span className="text-ember">*</span>
                 </span>
                 <textarea
                   value={desc}
@@ -523,7 +548,7 @@ export default function LaporView() {
               </p>
 
               {state === 'error' && <p className="text-sm text-danger-ink">{errMsg || t('Could not send the report. Please try again.', 'Laporan gagal dikirim. Coba lagi.')}</p>}
-              <Button type="submit" size="lg" className="w-full" disabled={!ready || state === 'busy'}>
+              <Button type="submit" size="lg" className="w-full" data-guide="lapor-submit" disabled={!ready || state === 'busy'}>
                 {state === 'busy' ? (
                   <>
                     <Spinner /> {t('Checking the photo...', 'Memeriksa foto...')}
@@ -572,13 +597,16 @@ export default function LaporView() {
           <h2 id="terbaru" className="text-3xl font-bold tracking-tight text-ink">
             {t('Latest citizen reports', 'Laporan warga terbaru')}
           </h2>
+          <div className="mt-5 max-w-[560px]">
+            <ReportLookup reports={reports} />
+          </div>
           <div className="mt-5">{reports ? <ReportList reports={reports} compact /> : <div className="skeleton h-40 rounded-[20px]" />}</div>
         </section>
         <SiteFooter />
       </div>
 
       {camera && <CameraCapture onCapture={onCapture} onClose={() => setCamera(false)} />}
-      <PageGuide id="lapor" title={t('How to report a fire', 'Cara melapor api')} steps={guide} />
+      <PageGuide id="lapor" title={t('How to report a fire', 'Cara melapor api')} goals={goals} />
     </div>
   );
 }
@@ -632,8 +660,11 @@ function ResultCard({ result, photoUrl, onReset }: { result: Result; photoUrl: s
         </span>
         <div>
           <h2 className="text-2xl font-bold text-ink">{t('Report received', 'Laporan diterima')}</h2>
-          <div className="mt-1">
+          <div className="mt-1 flex flex-wrap items-center gap-2">
             <StatusPill status={result.status} />
+            <span className="num rounded-full bg-sunken px-2.5 py-1 text-[11px] font-bold tracking-wider text-ink">
+              {t('Code', 'Kode')} {reportCode(result.id)}
+            </span>
           </div>
         </div>
       </div>

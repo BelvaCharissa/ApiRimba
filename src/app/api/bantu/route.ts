@@ -75,7 +75,7 @@ export async function GET() {
   }
   return Response.json(
     { source: data.source, fetchedAt: data.fetchedAt, campaigns, totals, recent, tracking, storage: sb ? 'supabase' : 'none' },
-    { headers: { 'Cache-Control': 'no-store' } },
+    { headers: { 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=60' } },
   );
 }
 

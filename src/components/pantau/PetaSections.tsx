@@ -24,7 +24,7 @@ function simHref(i: Incident, members: NatHotspot[]) {
 
 function level(p: number) {
   if (p >= 75) return { cls: 'grad-fire', en: 'Act now', id: 'Tangani sekarang' };
-  if (p >= 55) return { cls: 'bg-[#f07c32]/25 text-[#ffab70]', en: 'High', id: 'Tinggi' };
+  if (p >= 55) return { cls: 'bg-[#f07c32]/25 text-alert-ink', en: 'High', id: 'Tinggi' };
   if (p >= 35) return { cls: 'bg-sun/15 text-sun', en: 'Medium', id: 'Sedang' };
   return { cls: 'bg-white/10 text-ink-2', en: 'Low', id: 'Rendah' };
 }
@@ -69,12 +69,12 @@ export default function PetaSections({
   }
 
   const guide = [
-    [t('Hotspots', 'Titik panas'), t('Dots from NASA satellites. Red = seen in the last 6 h, orange = today, yellow = older. Bigger = stronger fire.', 'Titik dari satelit NASA. Merah = 6 jam terakhir, oranye = hari ini, kuning = lebih lama. Makin besar = api makin kuat.')],
-    [t('Incidents', 'Kejadian'), t('Hotspots within 2 km are grouped into one fire and scored 0-100 for priority.', 'Titik panas dalam 2 km digabung jadi satu kebakaran dan diberi skor prioritas 0-100.')],
-    [t('Click a hotspot', 'Klik titik panas'), t('See wind, air quality, nearest water sources, services to call, and emergency numbers.', 'Lihat angin, kualitas udara, sumber air terdekat, layanan yang bisa dihubungi, dan nomor darurat.')],
-    [t('Simulate', 'Simulasikan'), t('Run a 12-hour spread forecast at that spot: village arrival times and firebreak locations.', 'Jalankan prakiraan sebaran 12 jam di titik itu: jam tiba di desa dan lokasi sekat bakar.')],
-    [t('Citizen reports', 'Laporan warga'), t('Yellow dots are photo reports from people on the ground, checked against satellites.', 'Titik kuning adalah laporan berfoto dari warga, dicocokkan dengan satelit.')],
-    [t('Layers', 'Lapisan'), t('Switch on wind, air quality (PM2.5) or today’s satellite image from the Layers button.', 'Nyalakan angin, kualitas udara (PM2,5), atau citra satelit harian lewat tombol Lapisan.')],
+    [t('Hotspots', 'Titik panas'), t('Dots from NASA satellites. Red = seen in the last 6 h, orange = today, yellow = older. Bigger = stronger fire.', 'Titik dari satelit NASA. Merah = 6 jam terakhir, oranye = hari ini, kuning = lebih lama. Makin besar = api makin kuat.'), '/img/peta/hotspots.webp'],
+    [t('Incidents', 'Kejadian'), t('Hotspots within 2 km are grouped into one fire and scored 0-100 for priority.', 'Titik panas dalam 2 km digabung jadi satu kebakaran dan diberi skor prioritas 0-100.'), '/img/peta/incidents.webp'],
+    [t('Click a hotspot', 'Klik titik panas'), t('See wind, air quality, nearest water sources, services to call, and emergency numbers.', 'Lihat angin, kualitas udara, sumber air terdekat, layanan yang bisa dihubungi, dan nomor darurat.'), '/img/guide/map-click.webp'],
+    [t('Simulate', 'Simulasikan'), t('Run a 12-hour spread forecast at that spot: village arrival times and firebreak locations.', 'Jalankan prakiraan sebaran 12 jam di titik itu: jam tiba di desa dan lokasi sekat bakar.'), '/img/guide/wind-turn.webp'],
+    [t('Citizen reports', 'Laporan warga'), t('Yellow dots are photo reports from people on the ground, checked against satellites.', 'Titik kuning adalah laporan berfoto dari warga, dicocokkan dengan satelit.'), '/img/peta/reports.webp'],
+    [t('Layers', 'Lapisan'), t('Switch on wind, air quality (PM2.5) or today’s satellite image from the Layers button.', 'Nyalakan angin, kualitas udara (PM2,5), atau citra satelit harian lewat tombol Lapisan.'), '/img/peta/layers.webp'],
   ];
 
   return (
@@ -180,12 +180,20 @@ export default function PetaSections({
         <h2 id="panduan" className="text-3xl font-bold tracking-tight text-ink">
           {t('What is on this map', 'Isi peta ini')}
         </h2>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {guide.map(([k, v], i) => (
-            <li key={k} className="glass rounded-[18px] p-4">
-              <span className="grad-sun num grid size-8 place-items-center rounded-full text-sm font-bold">{i + 1}</span>
-              <p className="mt-3 font-semibold text-ink">{k}</p>
-              <p className="mt-1 text-sm leading-6 text-ink-2">{v}</p>
+        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {guide.map(([k, v, img], i) => (
+            <li key={k} className="overflow-hidden rounded-[20px] bg-card shadow-card">
+              <div className="relative aspect-[8/5] w-full overflow-hidden bg-sunken">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={img} alt={k} loading="lazy" decoding="async" className="size-full object-cover object-top" />
+              </div>
+              <div className="p-4">
+                <p className="flex items-center gap-2.5 font-semibold text-ink">
+                  <span className="grad-sun num grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold">{i + 1}</span>
+                  {k}
+                </p>
+                <p className="mt-1 text-sm leading-6 text-ink-2">{v}</p>
+              </div>
             </li>
           ))}
         </ul>

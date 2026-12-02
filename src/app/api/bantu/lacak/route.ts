@@ -1,3 +1,4 @@
+import { SAMPLE_PLEDGES } from '@/lib/aid-samples';
 import type { PledgeTrack } from '@/lib/aid';
 import { apiError } from '@/lib/schemas';
 import { getSupabase } from '@/lib/supabase/server';
@@ -8,6 +9,9 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   const code = new URL(req.url).searchParams.get('kode')?.trim().toUpperCase() ?? '';
   if (!/^AR-[0-9A-F]{6}$/.test(code)) return apiError('bad_code', 'Tracking codes look like AR-1A2B3C.', 400);
+  // Kode contoh untuk demo: dijawab tanpa database dan tidak pernah menyentuh data warga.
+  const sample = SAMPLE_PLEDGES[code];
+  if (sample) return Response.json(sample, { headers: { 'Cache-Control': 'no-store' } });
   const sb = getSupabase();
   if (!sb) return apiError('db_unavailable', 'Database is not configured.', 503);
   const { data, error } = await sb.rpc('track_pledge', { p_code: code });

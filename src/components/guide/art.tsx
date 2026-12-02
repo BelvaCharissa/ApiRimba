@@ -10,10 +10,10 @@ function Shot({ name, alt, className = '' }: { name: string; alt: string; classN
     <Image
       src={`/img/guide/${name}.webp`}
       alt={alt}
-      width={960}
-      height={720}
+      width={1200}
+      height={900}
       sizes="(max-width: 768px) 100vw, 480px"
-      className={`block aspect-[16/10] h-auto w-full bg-[#0a1a12] object-contain ${className}`}
+      className={`block aspect-[4/3] h-auto w-full bg-sunken object-cover ${className}`}
     />
   );
 }
@@ -39,16 +39,16 @@ export const ArtCompare = () => <Shot name="compare" alt="Contoh perbandingan da
 /** Laporan siap cetak untuk posko. */
 export const ArtBriefing = () => <Shot name="briefing" alt="Contoh laporan briefing untuk posko" />;
 /** Formulir lapor: buka kamera atau pilih dari galeri. */
-export const ArtCamera = () => <Shot name="camera" alt="Contoh formulir foto laporan" />;
+export const ArtCamera = () => <Shot name="camera-3" alt="Contoh formulir foto laporan" />;
 /** Peta lokasi laporan dengan pin. */
-export const ArtPin = () => <Shot name="pin" alt="Contoh penentuan lokasi laporan" />;
+export const ArtPin = () => <Shot name="pin-2" alt="Contoh penentuan lokasi laporan" />;
 /** Foto bercap tanggal, jam, koordinat, dan provinsi. */
-export const ArtCheck = () => <Shot name="check" alt="Contoh foto laporan dengan cap lokasi" />;
+export const ArtCheck = () => <Shot name="check-2" alt="Contoh foto laporan dengan cap lokasi" />;
 /** Semua langkah lengkap, siap dikirim untuk ditinjau petugas. */
-export const ArtOfficer = () => <Shot name="officer" alt="Contoh laporan siap ditinjau petugas" />;
+export const ArtOfficer = () => <Shot name="officer-3" alt="Contoh laporan siap ditinjau petugas" />;
 /** Pilihan jenis bantuan. */
-export const ArtAid = () => <Shot name="aid" alt="Contoh pilihan jenis bantuan" />;
+export const ArtAid = () => <Shot name="aid-2" alt="Contoh pilihan jenis bantuan" />;
 /** Cara pengiriman bantuan. */
-export const ArtTruck = () => <Shot name="truck" alt="Contoh cara pengiriman bantuan" />;
+export const ArtTruck = () => <Shot name="truck-2" alt="Contoh cara pengiriman bantuan" />;
 /** Posko: dijanjikan dan sudah disalurkan. */
-export const ArtTrack = () => <Shot name="track" alt="Contoh status dan pelacakan bantuan" />;
+export const ArtTrack = () => <Shot name="track-2" alt="Contoh status dan pelacakan bantuan" />;

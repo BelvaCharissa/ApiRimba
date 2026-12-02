@@ -1,5 +1,6 @@
 'use client';
 
+import { atOf } from '@/lib/hotspot-time';
 import { locale } from '@/lib/i18n';
 import type { Map as MlMap } from 'maplibre-gl';
 import dynamic from 'next/dynamic';
@@ -10,7 +11,7 @@ import { useT } from '@/components/i18n/LangProvider';
 import { useOnline } from '@/components/offline/useOnline';
 import type { PublicReport } from '@/components/lapor/ReportList';
 import { t as tr } from '@/lib/i18n';
-import { IconChevron, IconInfo, IconLayers, IconPause, IconPlay, IconRefresh } from '@/components/ui/icons';
+import { IconArrowRight, IconChevron, IconFlame, IconInfo, IconLayers, IconPause, IconPin, IconPlay, IconRefresh } from '@/components/ui/icons';
 import { Button, Segmented, Switch } from '@/components/ui/primitives';
 import SiteFooter from '@/components/ui/SiteFooter';
 import SiteHeader from '@/components/ui/SiteHeader';
@@ -32,7 +33,6 @@ import { useBantuan } from './BantuanPanel';
 import { CityDetail, frpText, HotspotDetail, IncidentDetail, ProvinceDetail } from './DetailCard';
 import { flyToBbox, gibsDate, type PantauLayers, type Selection } from './PantauMap';
 import PageGuide from '@/components/guide/PageGuide';
-import { ArtMapClick, ArtSatellite, ArtTimeline, ArtVillages } from '@/components/guide/art';
 import PetaSections from './PetaSections';
 import WindField from './WindField';
 
@@ -248,17 +248,17 @@ export default function Pantau() {
   );
   const staticCount = useMemo(() => {
     const lo = (cursor ?? fetchedAt) - (cursor === null ? windowH : 24) * HOUR;
-    return (data?.items ?? []).filter((h) => h.persistent && Date.parse(h.acquiredAt) > lo && Date.parse(h.acquiredAt) <= (cursor ?? fetchedAt)).length;
+    return (data?.items ?? []).filter((h) => h.persistent && atOf(h) > lo && atOf(h) <= (cursor ?? fetchedAt)).length;
   }, [data, cursor, fetchedAt, windowH]);
   const { visible, incidents, prevCount } = useMemo(() => {
     const all = data?.items ?? [];
     const lo = tm - effWindow * HOUR;
     const inWin = all.filter((h) => {
-      const at = Date.parse(h.acquiredAt);
+      const at = atOf(h);
       return at <= tm && at > lo && confOk(h);
     });
     const prev = all.filter((h) => {
-      const at = Date.parse(h.acquiredAt);
+      const at = atOf(h);
       return at <= lo && at > lo - effWindow * HOUR && confOk(h);
     }).length;
     const c = clusterIncidents(inWin);
@@ -440,18 +440,18 @@ export default function Pantau() {
 
   const kpis = (
     <dl className="num grid grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1.3fr)] gap-px overflow-hidden rounded-[16px] bg-white/10">
-      <div className="bg-[#0b1d15]/70 px-3 py-2.5">
+      <div className="bg-sunken px-3 py-2.5">
         <dt className="text-xs text-ink-3">{t('Hotspots', 'Titik panas')}</dt>
         <dd className="text-xl font-bold text-ink">{visible.length.toLocaleString(locale())}</dd>
         <Trend now={visible.length} prev={prevCount} show={trendValid} />
       </div>
-      <div className="bg-[#0b1d15]/70 px-3 py-2.5">
+      <div className="bg-sunken px-3 py-2.5">
         <dt className="text-xs text-ink-3">{t('Incidents', 'Kejadian')}</dt>
         <dd className="text-xl font-bold text-ink">{incidents.length.toLocaleString(locale())}</dd>
         <span className="text-xs text-ink-3">{incidents.filter((i) => i.count >= 10).length} {t('large (≥10 hotspots)', 'besar (≥10 titik)')}</span>
       </div>
       <button
-        className="bg-[#0b1d15]/70 px-3 py-2.5 text-left hover:bg-white/10 disabled:pointer-events-none"
+        className="bg-sunken px-3 py-2.5 text-left hover:bg-white/10 disabled:pointer-events-none"
         disabled={!worstAir}
         onClick={() => {
           if (!worstAir) return;
@@ -597,7 +597,7 @@ export default function Pantau() {
 
   /* ---------------- Peta: lapisan, legenda, waktu ---------------- */
   const layerMenu = (
-    <div ref={layerRef} className="relative">
+    <div ref={layerRef} data-guide="peta-layers" className="relative">
       <button
         onClick={() => setLayerOpen(!layerOpen)}
         aria-expanded={layerOpen}
@@ -702,11 +702,12 @@ export default function Pantau() {
           }
         }}
         aria-label={playing ? t('Pause replay', 'Jeda putar ulang') : t('Replay the last 72 h', 'Putar ulang 72 jam terakhir')}
+        data-guide="peta-replay"
         className="grad-sun grid size-11 shrink-0 place-items-center rounded-full hover:brightness-105"
       >
         {playing ? <IconPause /> : <IconPlay />}
       </button>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1" data-guide="peta-time">
         <input
           type="range"
           className="range w-full"
@@ -749,10 +750,10 @@ export default function Pantau() {
   return (
     <div className="min-h-dvh bg-paper">
       <main ref={mapSectionRef} className="pantau-map relative h-dvh max-h-[1000px] min-h-[620px] overflow-hidden [&_.maplibregl-ctrl-top-right]:!top-[66px]">
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-40 bg-[linear-gradient(180deg,rgba(6,18,12,0.75),rgba(6,18,12,0))] pb-6 [&>*]:pointer-events-auto">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-40 header-fade pb-6 [&>*]:pointer-events-auto">
           <SiteHeader />
         </div>
-        <div className="absolute inset-0">
+        <div data-guide="peta-map" className="absolute inset-0">
           <PantauMap
             items={layers.hotspots || layers.heat ? visible : []}
             reports={reports ?? []}
@@ -777,30 +778,41 @@ export default function Pantau() {
             id="peta"
             buttonClassName="h-11 !py-0"
             title={t('Using the map', 'Memakai peta')}
-            steps={[
+            goals={[
               {
-                art: <ArtSatellite />,
-                title: t('Each dot is a satellite hotspot', 'Tiap titik adalah titik panas satelit'),
-                body: t('Orange-red dots are heat detected by NASA satellites in the last 72 hours. Brighter = more recent.', 'Titik oranye-merah adalah panas yang terdeteksi satelit NASA 72 jam terakhir. Makin terang makin baru.'),
+                id: 'now',
+                label: t('See where fires are now', 'Lihat di mana api sekarang'),
+                hint: t('Satellite hotspots in the last 72 hours.', 'Titik panas satelit 72 jam terakhir.'),
+                icon: <IconPin size={20} />,
+                steps: [
+                  { target: 'peta-map', title: t('Each dot is a hotspot', 'Tiap titik adalah titik panas'), body: t('Orange-red dots are heat NASA satellites saw. Brighter means more recent. Drag to move, scroll to zoom.', 'Titik oranye-merah adalah panas yang dilihat satelit NASA. Makin terang makin baru. Geser untuk pindah, gulir untuk zoom.') },
+                  { target: 'peta-summary', title: t('Rank by province or incident', 'Urutkan menurut provinsi atau kejadian'), body: t('Switch between Provinces, Incidents and Alerts. Scroll the list and tap an item to fly there.', 'Pindah antara Provinsi, Kejadian, dan Peringatan. Gulir daftarnya dan ketuk satu untuk terbang ke sana.') },
+                  { target: 'peta-layers', title: t('Add wind or air quality', 'Tambah angin atau kualitas udara'), body: t('Layers turns wind, smoke, air quality and satellite imagery on and off.', 'Lapisan menyalakan atau mematikan angin, asap, kualitas udara, dan citra satelit.') },
+                ],
               },
               {
-                art: <ArtMapClick />,
-                title: t('Tap a dot for details', 'Ketuk titik untuk detail'),
-                body: t('You see when it was detected, fire strength, wind, air quality, and the nearest water and fire station.', 'Terlihat kapan terdeteksi, kekuatan api, angin, kualitas udara, serta sumber air dan damkar terdekat.'),
+                id: 'simulate',
+                label: t('Simulate one fire', 'Simulasikan satu kebakaran'),
+                hint: t('See where it spreads in the next 12 hours.', 'Lihat ke mana menjalar 12 jam ke depan.'),
+                icon: <IconFlame size={20} />,
+                steps: [
+                  { target: 'peta-map', title: t('1. Tap an orange dot', '1. Ketuk satu titik oranye'), body: t('A card opens with the time detected, fire strength, wind and the nearest water and fire station.', 'Kartu terbuka berisi waktu terdeteksi, kekuatan api, angin, dan sumber air serta damkar terdekat.') },
+                  { title: t('2. Press "Simulate 12-hour spread here"', '2. Tekan "Simulasikan sebaran 12 jam di sini"'), body: t('It is the button on that card. The fire starts from that exact hotspot and the simulator opens.', 'Tombolnya ada di kartu itu. Api dimulai dari titik panas tepat itu dan simulator terbuka.') },
+                ],
               },
               {
-                art: <ArtTimeline />,
-                title: t('Press "Simulate 12-hour spread here"', 'Tekan "Simulasikan sebaran 12 jam di sini"'),
-                body: t('The fire starts from that exact hotspot. The app shows where it may spread and which villages are at risk.', 'Api dimulai tepat dari titik panas itu. Aplikasi menunjukkan ke mana api bisa menjalar dan desa mana yang terancam.'),
-              },
-              {
-                art: <ArtVillages />,
-                title: t('Use the bottom panel', 'Pakai panel bawah'),
-                body: t('Drag the time bar to replay 72 hours, see the most urgent incidents, or tap "Ask AI".', 'Geser bilah waktu untuk memutar ulang 72 jam, lihat kejadian paling mendesak, atau ketuk "Tanya AI".'),
+                id: 'replay',
+                label: t('Replay the last 72 hours', 'Putar ulang 72 jam terakhir'),
+                hint: t('Watch hotspots appear over time.', 'Lihat titik panas muncul seiring waktu.'),
+                icon: <IconRefresh size={20} />,
+                steps: [
+                  { target: 'peta-replay', title: t('Press play', 'Tekan putar'), body: t('Time moves one hour every moment and dots change colour with their age.', 'Waktu maju satu jam demi satu jam dan warna titik berubah sesuai umurnya.') },
+                  { target: 'peta-time', title: t('Or drag to any hour', 'Atau geser ke jam mana pun'), body: t('Drag the bar to stop at a moment. Drag fully right to return to live.', 'Geser bilah untuk berhenti di satu waktu. Geser penuh ke kanan untuk kembali ke langsung.') },
+                ],
               },
             ]}
           />
-          <Button variant="secondary" size="sm" className="h-11 shadow-float" onClick={() => void load()} loading={loading} aria-label={t('Refresh data', 'Perbarui data')}>
+          <Button variant="secondary" size="sm" className="h-11 shadow-float" onClick={() => void load()} loading={loading} data-guide="peta-refresh" aria-label={t('Refresh data', 'Perbarui data')}>
             {!loading && <IconRefresh size={16} />} <span className="hidden sm:inline">{t('Refresh', 'Perbarui')}</span>
           </Button>
           {layerMenu}
@@ -809,6 +821,7 @@ export default function Pantau() {
         {wide ? (
           <>
             <aside
+              data-guide="peta-summary"
               aria-label={t('Hotspot summary', 'Ringkasan titik panas')}
               className="glass absolute bottom-4 left-4 top-[76px] z-20 w-[400px] space-y-4 overflow-y-auto rounded-[24px] p-4 shadow-float"
             >
@@ -856,6 +869,22 @@ export default function Pantau() {
             )}
           </>
         )}
+      <button
+        type="button"
+        data-guide="scroll-down"
+        onClick={() => mapSectionRef.current?.nextElementSibling?.scrollIntoView({ behavior: 'smooth' })}
+        className="absolute bottom-[104px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 glass rounded-full py-2 pl-5 pr-2 text-left text-ink shadow-float hover:brightness-105"
+      >
+        <span className="leading-tight">
+          <span className="block text-sm font-extrabold">{t('Scroll down for the priority ranking', 'Geser ke bawah: urutan prioritas')}</span>
+          <span className="block text-xs text-ink-3">{t('Which incident to handle first, plus guide and report', 'Kejadian mana yang ditangani dulu, plus panduan dan laporan')}</span>
+        </span>
+        <span aria-hidden="true" className="grad-sun grid size-10 shrink-0 animate-bounce place-items-center rounded-full">
+          <span className="rotate-90">
+            <IconArrowRight size={18} />
+          </span>
+        </span>
+      </button>
       </main>
       <PetaSections
         incidents={incidents}

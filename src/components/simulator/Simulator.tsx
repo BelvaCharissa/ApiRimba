@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import WindParticles from '@/components/map/WindParticles';
 import { PlanLegend, PlanNarration, PlanScrubber } from '@/components/response/PlanHud';
 import { useResponsePlans } from '@/components/response/useResponsePlans';
-import { IconChevronLeft, IconChevronRight, IconClose, IconFlame, IconTarget } from '@/components/ui/icons';
+import { IconChevronLeft, IconChevronRight, IconClose, IconFlame, IconPrint, IconSplit, IconTarget, IconWind } from '@/components/ui/icons';
 import { Segmented, Spinner } from '@/components/ui/primitives';
 import SiteHeader from '@/components/ui/SiteHeader';
 import { compass, nf } from '@/lib/format';
@@ -24,7 +24,6 @@ import ResultsPanel from './ResultsPanel';
 import TimeScrubber from './TimeScrubber';
 import { useSimRunner } from './useSimRunner';
 import PageGuide from '@/components/guide/PageGuide';
-import { ArtBriefing, ArtFirebreak, ArtMapClick, ArtTimeline, ArtVillages, ArtWind } from '@/components/guide/art';
 import { t } from '@/lib/i18n';
 
 const PlanOverlay = dynamic(() => import('@/components/response/PlanOverlay'), { ssr: false });
@@ -61,7 +60,7 @@ function WindChip({ onClick }: { onClick: () => void }) {
 
 function PanelHeader({ title, onClose, side }: { title: string; onClose: () => void; side: 'left' | 'right' }) {
   return (
-    <div className="sticky -top-4 z-10 -mx-4 -mt-4 mb-4 flex items-center justify-between border-b border-line-dark bg-[#0d2419]/95 px-4 py-3 backdrop-blur">
+    <div className="sticky -top-4 z-10 -mx-4 -mt-4 mb-4 flex items-center justify-between border-b border-line-dark bg-paper/95 px-4 py-3 backdrop-blur">
       <h2 className="text-[15px] font-semibold">{title}</h2>
       <button
         onClick={onClose}
@@ -471,7 +470,7 @@ export default function Simulator() {
       <main className={`sim-map relative min-h-0 flex-1 ${desktopRight ? 'right-open' : ''}`}>
         {/* Peta */}
         <div className={`absolute inset-y-0 left-0 right-0 ${s.compare ? `grid grid-cols-2 gap-px bg-line-dark ${desktopRight ? 'xl:right-[412px]' : ''}` : ''}`}>
-          <div className="relative h-full">
+          <div data-guide="sim-map" className="relative h-full">
             <MapView
               {...mapCommon}
               result={planMode ? s.baseline : main}
@@ -534,39 +533,46 @@ export default function Simulator() {
             id="simulator"
             buttonClassName="h-10 !py-0"
             title={t('Using the simulator', 'Memakai simulator')}
-            steps={[
+            goals={[
               {
-                art: <ArtMapClick />,
-                title: t('The fire starts at the hotspot', 'Api dimulai dari titik panas'),
-                body: t(
-                  'The white-and-orange marker is the ignition point, placed on the satellite hotspot you chose. The dashed box is the 16 x 16 km simulation area.',
-                  'Penanda putih-oranye adalah titik awal api, tepat di titik panas satelit yang Anda pilih. Kotak garis putus-putus adalah area simulasi 16 x 16 km.',
-                ),
+                id: 'run',
+                label: t('Understand what I am seeing', 'Pahami yang sedang saya lihat'),
+                hint: t('The map, the time bar and the colours.', 'Peta, bilah waktu, dan warnanya.'),
+                icon: <IconFlame size={20} />,
+                steps: [
+                  { target: 'sim-map', title: t('The fire starts at the marker', 'Api dimulai dari penanda'), body: t('The marker is the ignition point, on the hotspot you chose. The dashed box is the 16 x 16 km area being simulated.', 'Penanda adalah titik awal api, tepat di titik panas yang Anda pilih. Kotak garis putus-putus adalah area simulasi 16 x 16 km.') },
+                  { target: 'sim-time', title: t('Play the 12 hours', 'Putar 12 jam'), body: t('Press play or drag the bar to any hour. Yellow = flaming, red = smouldering peat, purple = chance of burning.', 'Tekan putar atau geser bilah ke jam mana pun. Kuning = menyala, merah = gambut membara, ungu = peluang terbakar.') },
+                  { target: 'sim-results', title: t('Villages and their level', 'Desa dan levelnya'), body: t('Each village shows when the fire arrives: Safe, Watch, Alert or Danger.', 'Tiap desa menunjukkan kapan api tiba: Aman, Waspada, Siaga, atau Awas.') },
+                ],
               },
               {
-                art: <ArtTimeline />,
-                title: t('Play the 12 hours', 'Putar 12 jam'),
-                body: t('Press play at the bottom, or drag the time bar to any hour. Yellow = flaming, red = smouldering peat, purple = chance of burning.', 'Tekan putar di bawah, atau geser bilah waktu ke jam mana pun. Kuning = menyala, merah = gambut membara, ungu = peluang terbakar.'),
+                id: 'wind',
+                label: t('Change the wind', 'Ubah angin'),
+                hint: t('If the wind on the ground is different.', 'Bila angin di lapangan berbeda.'),
+                icon: <IconWind size={20} />,
+                steps: [
+                  { target: 'sim-conditions', title: t('Open the conditions panel', 'Buka panel kondisi'), body: t('Set wind speed, direction and peat dryness here. The fire is recalculated right away.', 'Atur kecepatan angin, arah, dan kekeringan gambut di sini. Api dihitung ulang seketika.') },
+                  { target: 'sim-map', title: t('Watch the spread turn', 'Lihat sebaran berbelok'), body: t('The fire leans the way the wind blows. Compare the shape before and after.', 'Api condong ke arah angin. Bandingkan bentuknya sebelum dan sesudah.') },
+                ],
               },
               {
-                art: <ArtWind />,
-                title: t('Change the wind', 'Ubah angin'),
-                body: t('Tap the wind chip at the top (or the "Setup" tab) if the wind on the ground is different. The fire is recalculated.', 'Ketuk chip angin di atas (atau tab "Kondisi") bila angin di lapangan berbeda. Api dihitung ulang.'),
+                id: 'break',
+                label: t('Find the best firebreak', 'Cari sekat bakar terbaik'),
+                hint: t('Three tested lines, with and without.', 'Tiga garis teruji, dengan dan tanpa.'),
+                icon: <IconSplit size={20} />,
+                steps: [
+                  { target: 'sim-results', title: t('Open the "Breaks" tab', 'Buka tab "Sekat"'), body: t('Three tested firebreak lines with end-point coordinates (A1, A2). The best one saves the most area.', 'Tiga garis sekat teruji dengan koordinat ujung (A1, A2). Yang terbaik menyelamatkan area terluas.') },
+                  { target: 'sim-results', title: t('Apply one to compare', 'Terapkan satu untuk membandingkan'), body: t('The map then shows the fire with and without the break, so you can see the difference.', 'Peta lalu menampilkan api dengan dan tanpa sekat, jadi bedanya terlihat.') },
+                ],
               },
               {
-                art: <ArtVillages />,
-                title: t('"Impact" tab: villages at risk', 'Tab "Dampak": desa terancam'),
-                body: t('Each village shows when the fire arrives and its level: Safe, Watch, Alert or Danger.', 'Tiap desa menunjukkan kapan api tiba dan levelnya: Aman, Waspada, Siaga, atau Awas.'),
-              },
-              {
-                art: <ArtFirebreak />,
-                title: t('"Breaks" tab: firebreaks', 'Tab "Sekat": sekat bakar'),
-                body: t('Three tested firebreak lines with A1-A2 coordinates. Apply one to compare with and without it.', 'Tiga garis sekat teruji dengan koordinat A1-A2. Terapkan satu untuk membandingkan dengan dan tanpa sekat.'),
-              },
-              {
-                art: <ArtBriefing />,
-                title: t('"Brief" tab: briefing and report', 'Tab "Brief": ringkasan dan laporan'),
-                body: t('AI writes the priority actions. Save the report to print or share it with the command post.', 'AI menyusun prioritas tindakan. Simpan laporan untuk dicetak atau dibagikan ke posko.'),
+                id: 'report',
+                label: t('Print a briefing for the post', 'Cetak briefing untuk posko'),
+                hint: t('AI writes priorities; save a report.', 'AI menyusun prioritas; simpan laporan.'),
+                icon: <IconPrint size={20} />,
+                steps: [
+                  { target: 'sim-results', title: t('Open the "Brief" tab', 'Buka tab "Brief"'), body: t('AI writes the priority actions. Save the report to print it or share the link with the command post.', 'AI menyusun prioritas tindakan. Simpan laporan untuk dicetak atau bagikan tautannya ke posko.') },
+                ],
               },
             ]}
           />
@@ -602,6 +608,7 @@ export default function Simulator() {
         {/* Panel kiri: kondisi */}
         {desktopLeft && (
           <aside
+            data-guide="sim-conditions"
             aria-label={t('Simulation conditions', 'Kondisi simulasi')}
             className="absolute bottom-[112px] left-4 top-4 z-20 hidden w-80 overflow-y-auto rounded-[24px] glass p-4 shadow-float lg:block"
           >
@@ -621,6 +628,7 @@ export default function Simulator() {
         {/* Panel kanan: hasil */}
         {desktopRight && (
           <aside
+            data-guide="sim-results"
             aria-label={t('Simulation results', 'Hasil simulasi')}
             className="absolute bottom-[112px] right-4 top-4 z-20 hidden w-[380px] overflow-y-auto rounded-[24px] glass p-4 shadow-float xl:block"
           >
@@ -650,7 +658,7 @@ export default function Simulator() {
         </div>
 
         {/* Bilah waktu */}
-        <div className={`absolute bottom-4 left-4 right-4 z-20 hidden rounded-[24px] glass px-4 py-3 shadow-float lg:block ${leftEdge} ${rightEdge}`}>
+        <div data-guide="sim-time" className={`absolute bottom-4 left-4 right-4 z-20 hidden rounded-[24px] glass px-4 py-3 shadow-float lg:block ${leftEdge} ${rightEdge}`}>
           {planMode && plan ? <PlanScrubber plan={plan} /> : <TimeScrubber disabled={!s.baseline} />}
         </div>
 

@@ -1,13 +1,14 @@
 'use client';
 
+import { t as tr } from '@/lib/i18n';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '@/components/i18n/LangProvider';
 import { useViewer } from '@/components/auth/useViewer';
-import PageGuide from '@/components/guide/PageGuide';
+import PageGuide, { type GuideGoal } from '@/components/guide/PageGuide';
 import { ArtAid, ArtOfficer, ArtTrack, ArtTruck } from '@/components/guide/art';
-import { IconArrowRight, IconCheck, IconClose } from '@/components/ui/icons';
+import { IconArrowRight, IconCheck, IconClose, IconHand, IconPin } from '@/components/ui/icons';
 import { Button, Spinner } from '@/components/ui/primitives';
 import ShareQr from '@/components/ui/ShareQr';
 import SiteFooter from '@/components/ui/SiteFooter';
@@ -44,6 +45,11 @@ interface Data {
 const fmt = (v: number) => v.toLocaleString(locale(), { maximumFractionDigits: 0 });
 const when = (iso: string) => new Date(iso).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const provOf = (key: string) => key.replace(/^prov:/, '');
+
+const SAMPLE_CODES = [
+  { code: 'AR-DEC0DE', note: () => tr('Sample: already distributed', 'Contoh: sudah disalurkan') },
+  { code: 'AR-5AFE00', note: () => tr('Sample: on its way', 'Contoh: dalam pengiriman') },
+];
 
 /** Bilah dua lapis: terang = sudah diterima posko / disalurkan, pudar = baru dijanjikan. */
 function Bar({ pct, done = 0 }: { pct: number; done?: number }) {
@@ -138,16 +144,39 @@ export default function BantuView() {
     { art: <ArtTrack />, title: t('4. Track until it is distributed', '4. Lacak sampai disalurkan'), body: t('Keep your tracking code (AR-xxxxxx). Enter it below at any time to see each step, up to "Distributed" to crews and residents.', 'Simpan kode lacak Anda (AR-xxxxxx). Masukkan di bawah kapan saja untuk melihat tiap tahap sampai "Disalurkan" ke regu dan warga.') },
   ];
 
+  const goals: GuideGoal[] = [
+    {
+      id: 'pledge',
+      label: t('Pledge help to a post', 'Janjikan bantuan ke posko'),
+      hint: t('Pick a post, choose what to give, get a code.', 'Pilih posko, pilih barang, dapat kode.'),
+      icon: <IconHand size={20} />,
+      steps: [
+        { target: 'bantu-posts', title: t('1. Pick a post', '1. Pilih posko'), body: t('Each post shows how much of its need is already pledged. The most urgent are listed first.', 'Tiap posko menunjukkan berapa kebutuhannya yang sudah dijanjikan. Yang paling mendesak ada di atas.') },
+        { target: 'bantu-types', title: t('2. See what is needed', '2. Lihat yang dibutuhkan'), body: t('Masks, water, food, first aid, equipment and tents, and why each one matters.', 'Masker, air, makanan, P3K, peralatan, dan tenda, serta alasan tiap jenis dibutuhkan.') },
+        { target: 'bantu-form', title: t('3. Fill in your pledge', '3. Isi janji Anda'), body: t('Choose what you give and how it gets there. You receive a tracking code. No money moves.', 'Pilih barang dan cara mengirimnya. Anda mendapat kode lacak. Tidak ada uang yang berpindah.') },
+      ],
+    },
+    {
+      id: 'track',
+      label: t('Track a pledge I made', 'Lacak janji yang saya buat'),
+      hint: t('Enter the AR- code and see each step.', 'Masukkan kode AR- dan lihat tiap tahap.'),
+      icon: <IconPin size={20} />,
+      steps: [
+        { target: 'bantu-track', title: t('Enter the tracking code', 'Masukkan kode lacak'), body: t('Type your code, or tap AR-DEC0DE to see an example. Each step up to "Distributed" is shown.', 'Ketik kode Anda, atau ketuk AR-DEC0DE untuk melihat contoh. Tiap tahap sampai "Disalurkan" ditampilkan.') },
+      ],
+    },
+  ];
+
   return (
     <div className="min-h-dvh bg-paper">
       <div className="grad-canopy">
         <SiteHeader />
         <section className="mx-auto max-w-[1200px] px-4 pb-12 pt-8 sm:px-6">
-          <p className="text-center text-sm font-semibold text-leaf">{t('Give help', 'Bantu')}</p>
-          <h1 className="mx-auto mt-2 max-w-[760px] text-center text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl">
+          <p className="text-sm font-semibold text-leaf">{t('Give help', 'Bantu')}</p>
+          <h1 className="mt-2 max-w-[760px] text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl">
             {t('Send help to the posts closest to the fires.', 'Kirim bantuan ke posko yang paling dekat dengan api.')}
           </h1>
-          <dl className="mx-auto mt-8 grid max-w-[860px] grid-cols-2 gap-3 text-center sm:grid-cols-4">
+          <dl className="mt-8 grid max-w-[860px] grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               [t('Active posts', 'Posko aktif'), data ? fmt(data.campaigns.length) : '-'],
               [t('Needs pledged', 'Kebutuhan dijanjikan'), data ? `${overall}%` : '-'],
@@ -231,7 +260,7 @@ export default function BantuView() {
         </section>
 
         {/* jenis bantuan */}
-        <section className="mx-auto max-w-[1200px] px-4 pb-14 sm:px-6" aria-labelledby="jenis">
+        <section data-guide="bantu-types" className="mx-auto max-w-[1200px] px-4 pb-14 sm:px-6" aria-labelledby="jenis">
           <h2 id="jenis" className="text-3xl font-bold tracking-tight text-ink">
             {t('What is needed', 'Yang dibutuhkan')}
           </h2>
@@ -246,7 +275,7 @@ export default function BantuView() {
         </section>
 
         {/* posko */}
-        <section className="mx-auto max-w-[1200px] px-4 pb-20 sm:px-6" aria-labelledby="posko">
+        <section data-guide="bantu-posts" className="mx-auto max-w-[1200px] px-4 pb-20 sm:px-6" aria-labelledby="posko">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 id="posko" className="text-3xl font-bold tracking-tight text-ink">
@@ -369,7 +398,7 @@ export default function BantuView() {
           onDone={load}
         />
       )}
-      <PageGuide id="bantu" title={t('How giving help works', 'Cara memberi bantuan')} steps={flow} />
+      <PageGuide id="bantu" title={t('How giving help works', 'Cara memberi bantuan')} goals={goals} />
     </div>
   );
 }
@@ -383,9 +412,10 @@ function TrackBox({ enabled, initial = '' }: { enabled: boolean; initial?: strin
   const [notify, setNotify] = useState(false);
   const lastStatus = useRef<PledgeStatus | null>(null);
 
-  const look = async (e?: FormEvent) => {
+  const look = async (e?: FormEvent, override?: string) => {
     e?.preventDefault();
-    const c = code.trim().toUpperCase();
+    if (override) setCode(override);
+    const c = (override ?? code).trim().toUpperCase();
     if (!/^AR-[0-9A-F]{6}$/.test(c)) return setState('notfound');
     setState('busy');
     try {
@@ -435,7 +465,7 @@ function TrackBox({ enabled, initial = '' }: { enabled: boolean; initial?: strin
   }, [notify, code, t]);
 
   return (
-    <div className="glass rounded-[20px] p-5">
+    <div data-guide="bantu-track" className="glass rounded-[20px] p-5">
       <p className="text-lg font-bold text-ink">{t('Track your help', 'Lacak bantuan Anda')}</p>
       <p className="mt-1 text-sm text-ink-2">{t('Enter the code you got after pledging.', 'Masukkan kode yang Anda dapat setelah berjanji.')}</p>
       <form onSubmit={look} className="mt-3 flex gap-2">
@@ -445,12 +475,27 @@ function TrackBox({ enabled, initial = '' }: { enabled: boolean; initial?: strin
           placeholder="AR-1A2B3C"
           aria-label={t('Tracking code', 'Kode lacak')}
           disabled={!enabled}
-          className="num h-11 min-w-0 flex-1 rounded-[12px] border border-line-strong bg-black/25 px-3 uppercase tracking-wider text-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-ink-3 focus:border-sun focus:outline-none"
+          className="num h-11 min-w-0 flex-1 rounded-[12px] border border-line-strong bg-sunken px-3 uppercase tracking-wider text-ink placeholder:normal-case placeholder:tracking-normal placeholder:text-ink-3 focus:border-sun focus:outline-none"
         />
         <Button type="submit" disabled={!enabled || state === 'busy'}>
           {state === 'busy' ? <Spinner /> : t('Track', 'Lacak')}
         </Button>
       </form>
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-3">
+        <span>{t('Try an example:', 'Coba contoh:')}</span>
+        {SAMPLE_CODES.map((c) => (
+          <button
+            key={c.code}
+            type="button"
+            disabled={!enabled}
+            onClick={() => void look(undefined, c.code)}
+            className="num rounded-full border border-line-strong px-2.5 py-1 font-semibold tracking-wider text-ink hover:bg-white/10"
+            title={c.note()}
+          >
+            {c.code}
+          </button>
+        ))}
+      </div>
       {row && (
         <button
           type="button"
@@ -621,7 +666,7 @@ function PledgeDialog({
             </Button>
           </div>
         ) : (
-          <form onSubmit={submit} className="mt-4 space-y-4">
+          <form onSubmit={submit} data-guide="bantu-form" className="mt-4 space-y-4">
             <fieldset>
               <legend className="text-sm font-semibold text-ink">{t('What will you give?', 'Apa yang akan Anda beri?')}</legend>
               <div className="mt-2 grid grid-cols-3 gap-2">

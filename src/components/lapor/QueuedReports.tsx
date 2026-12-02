@@ -66,7 +66,7 @@ export default function QueuedReports() {
             <span className="flex shrink-0 items-center gap-2">
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  q.status === 'sent' ? 'bg-[#2fb67c]/20 text-[#6fdca8]' : q.status === 'rejected' ? 'bg-danger/20 text-danger-ink' : 'bg-sun/15 text-sun'
+                  q.status === 'sent' ? 'bg-[#2fb67c]/20 text-ok-ink' : q.status === 'rejected' ? 'bg-danger/20 text-danger-ink' : 'bg-sun/15 text-sun'
                 }`}
               >
                 {q.status === 'sending' && <Spinner size={12} />}

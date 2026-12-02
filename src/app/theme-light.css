@@ -1,0 +1,197 @@
+/*
+ * TEMA TERANG (bawaan). Gelap = nilai di @theme (globals.css), dipilih lewat
+ * tombol tema (html[data-theme='dark']). Di sini hanya token yang berganti.
+ */
+html[data-theme='light'],
+html[data-theme='light'] .theme-sim {
+  color-scheme: light;
+  --color-paper: #f5f7f1;
+  --color-card: #ffffff;
+  --color-sunken: #ecf0e7;
+  --color-line: rgba(16, 40, 29, 0.12);
+  --color-line-strong: rgba(16, 40, 29, 0.24);
+  --color-ink: #10281d;
+  --color-ink-2: #3d5246;
+  --color-ink-3: #5b6f63;
+
+  --color-forest-950: #0b1d15;
+  --color-forest-900: #12341f;
+  --color-forest-800: #1d6b3b;
+  --color-forest-600: #2f8a4a;
+  --color-forest-100: rgba(47, 138, 74, 0.12);
+
+  /* kuning & hijau muda terlalu pucat sebagai teks di latar terang */
+  --color-sun: #b57f00;
+  --color-sun-ink: #ffffff;
+  --color-leaf: #2f8a4a;
+  --color-ember: #d9481c;
+  --color-ember-soft: rgba(217, 72, 28, 0.12);
+
+  --color-bg-base: #f5f7f1;
+  --color-bg-surface: #ffffff;
+  --color-bg-elevated: #ecf0e7;
+  --color-bg-hover: rgba(47, 138, 74, 0.12);
+  --color-line-dark: rgba(16, 40, 29, 0.12);
+  --color-text-primary: #10281d;
+  --color-text-secondary: #3d5246;
+  --color-text-muted: #5b6f63;
+
+  --color-ok-ink: #0d6b43;
+  --color-warn-ink: #8a5a00;
+  --color-alert-ink: #a4430b;
+  --color-danger-ink: #b42318;
+  --color-wind: #0a6994;
+  --color-wind-ink: #0a6994;
+  --color-firebreak: #0f8a57;
+
+  --shadow-card: 0 1px 2px rgba(16, 40, 29, 0.06), 0 8px 24px rgba(16, 40, 29, 0.08);
+  --shadow-float: 0 1px 2px rgba(16, 40, 29, 0.1), 0 12px 32px rgba(16, 40, 29, 0.14);
+}
+
+html[data-theme='light'] .glass {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: var(--color-line);
+  box-shadow: 0 1px 2px rgba(16, 40, 29, 0.05);
+}
+html[data-theme='light'] .grad-canopy {
+  background-image:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 210, 74, 0.28) 0%, rgba(255, 210, 74, 0) 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(155, 225, 93, 0.3) 0%, rgba(155, 225, 93, 0) 60%),
+    linear-gradient(160deg, #f5f7f1 0%, #e9f1df 60%, #f3f0cf 100%);
+}
+html[data-theme='light'] .grad-canopy-soft {
+  background-image:
+    radial-gradient(80% 70% at 0% 0%, rgba(155, 225, 93, 0.2) 0%, rgba(155, 225, 93, 0) 60%),
+    radial-gradient(70% 60% at 100% 100%, rgba(255, 210, 74, 0.2) 0%, rgba(255, 210, 74, 0) 60%),
+    linear-gradient(180deg, #f5f7f1 0%, #eef3e6 100%);
+}
+html[data-theme='light'] .skeleton,
+html[data-theme='light'] .skeleton-light {
+  background: linear-gradient(90deg, rgba(16, 40, 29, 0.05) 0px, rgba(16, 40, 29, 0.11) 120px, rgba(16, 40, 29, 0.05) 240px);
+  background-size: 480px 100%;
+}
+
+/* utilitas putih/hitam transparan yang dirancang untuk latar gelap */
+html[data-theme='light'] :is(.bg-white\/5, .bg-white\/10, .bg-white\/15, .bg-white\/20) {
+  background-color: rgba(16, 40, 29, 0.06);
+}
+html[data-theme='light'] :is(.hover\:bg-white\/10:hover, .hover\:bg-white\/5:hover) {
+  background-color: rgba(16, 40, 29, 0.09);
+}
+html[data-theme='light'] :is(.bg-black\/20, .bg-black\/25, .bg-black\/30) {
+  background-color: rgba(16, 40, 29, 0.05);
+}
+html[data-theme='light'] :is(.border-white\/10, .border-white\/20, .border-white\/30) {
+  border-color: var(--color-line);
+}
+html[data-theme='light'] .divide-white\/10 > :not(:last-child) {
+  border-color: var(--color-line);
+}
+html[data-theme='light'] :is(.text-white\/50, .text-white\/55, .text-white\/60, .text-white\/70, .text-white\/75, .text-white\/80, .text-white\/85),
+html[data-theme='light'] .hover\:text-white:hover {
+  color: var(--color-ink-2);
+}
+/* teks putih di panel kaca mengikuti tinta */
+html[data-theme='light'] .glass.text-white,
+html[data-theme='light'] .glass .text-white:not(.grad-fire):not(.grad-sun) {
+  color: var(--color-ink);
+}
+
+/* MapLibre: kontrol dan popup mengikuti tema */
+html[data-theme='light'] .maplibregl-popup-content {
+  background: #ffffff !important;
+  color: var(--color-ink);
+  box-shadow: 0 8px 28px rgba(16, 40, 29, 0.18) !important;
+}
+html[data-theme='light'] .maplibregl-popup-close-button {
+  color: var(--color-ink-2);
+}
+html[data-theme='light'] .maplibregl-ctrl-group {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: var(--color-line);
+}
+html[data-theme='light'] .maplibregl-ctrl-group button + button {
+  border-top-color: var(--color-line) !important;
+}
+html[data-theme='light'] .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: none;
+}
+html[data-theme='light'] .maplibregl-ctrl-scale {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: var(--color-ink) !important;
+  border-color: rgba(16, 40, 29, 0.5) !important;
+}
+html[data-theme='light'] .maplibregl-ctrl-attrib {
+  background: rgba(255, 255, 255, 0.75) !important;
+  color: var(--color-ink-2);
+}
+html[data-theme='light'] .maplibregl-ctrl-attrib a {
+  color: var(--color-ink-2) !important;
+}
+html[data-theme='light'] .auth-grid {
+  background-image:
+    linear-gradient(rgba(16, 40, 29, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 40, 29, 0.05) 1px, transparent 1px);
+}
+
+/*
+ * Pulau gelap: bagian berlatar foto/peta gelap (hero beranda, dll.) tetap memakai
+ * palet gelap walau tema terang aktif. Pasang class `keep-dark` di akar bagian itu.
+ */
+html[data-theme='light'] .keep-dark {
+  color-scheme: dark;
+  --color-paper: #0b1d15;
+  --color-card: #10281d;
+  --color-sunken: #0a1a12;
+  --color-line: rgba(255, 255, 255, 0.1);
+  --color-line-strong: rgba(255, 255, 255, 0.2);
+  --color-ink: #f3f6ef;
+  --color-ink-2: #c4d0c7;
+  --color-ink-3: #8ea196;
+  --color-sun: #ffd24a;
+  --color-leaf: #9be15d;
+  --color-forest-800: #ffd24a;
+  --color-ok-ink: #6fdca8;
+  --color-warn-ink: #ffd24a;
+  --color-alert-ink: #ffab70;
+  --color-danger-ink: #ff8f85;
+  --color-wind: #7cc7ee;
+  --color-wind-ink: #7cc7ee;
+  color: var(--color-ink);
+}
+html[data-theme='light'] .keep-dark .glass {
+  background: rgba(11, 29, 21, 0.68);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+html[data-theme='light'] .keep-dark :is(.bg-white\/5, .bg-white\/10, .bg-white\/15, .bg-white\/20) {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+html[data-theme='light'] .keep-dark :is(.bg-black\/20, .bg-black\/25, .bg-black\/30) {
+  background-color: rgba(0, 0, 0, 0.25);
+}
+html[data-theme='light'] .keep-dark :is(.border-white\/10, .border-white\/20, .border-white\/30) {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+html[data-theme='light'] .keep-dark .text-white\/50 { color: rgba(255, 255, 255, 0.5); }
+html[data-theme='light'] .keep-dark .text-white\/55 { color: rgba(255, 255, 255, 0.55); }
+html[data-theme='light'] .keep-dark .text-white\/60 { color: rgba(255, 255, 255, 0.6); }
+html[data-theme='light'] .keep-dark .text-white\/70 { color: rgba(255, 255, 255, 0.7); }
+html[data-theme='light'] .keep-dark .text-white\/75 { color: rgba(255, 255, 255, 0.75); }
+html[data-theme='light'] .keep-dark .text-white\/80 { color: rgba(255, 255, 255, 0.8); }
+html[data-theme='light'] .keep-dark .text-white\/85 { color: rgba(255, 255, 255, 0.85); }
+html[data-theme='light'] .keep-dark .glass.text-white,
+html[data-theme='light'] .keep-dark .glass .text-white {
+  color: #ffffff;
+}
+html[data-theme='light'] .keep-dark .hover\:text-white:hover {
+  color: #ffffff;
+}
+
+/* varian transparansi arbitrer (bg-white/[0.06], dst.) */
+html[data-theme='light'] :is(.bg-white\/\[0\.03\], .bg-white\/\[0\.04\], .bg-white\/\[0\.05\], .bg-white\/\[0\.06\], .bg-white\/\[0\.07\], .bg-white\/\[0\.08\], .bg-white\/\[0\.12\], .bg-white\/\[0\.16\]) {
+  background-color: rgba(16, 40, 29, 0.06);
+}
+html[data-theme='light'] .keep-dark :is(.bg-white\/\[0\.03\], .bg-white\/\[0\.04\], .bg-white\/\[0\.05\], .bg-white\/\[0\.06\], .bg-white\/\[0\.07\], .bg-white\/\[0\.08\], .bg-white\/\[0\.12\], .bg-white\/\[0\.16\]) {
+  background-color: rgba(255, 255, 255, 0.08);
+}

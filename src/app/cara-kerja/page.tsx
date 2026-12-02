@@ -18,7 +18,7 @@ import {
   ArtVillages,
   ArtWind,
 } from '@/components/guide/art';
-import { IconArrowRight, IconChevron } from '@/components/ui/icons';
+import { IconArrowRight, IconChevron, IconFlame } from '@/components/ui/icons';
 import { ButtonLink } from '@/components/ui/primitives';
 import SiteFooter from '@/components/ui/SiteFooter';
 import SiteHeader from '@/components/ui/SiteHeader';
@@ -101,12 +101,12 @@ export default async function CaraKerjaPage() {
       <div className="grad-canopy">
         <SiteHeader />
         <header className="mx-auto max-w-[1200px] px-4 pb-14 pt-8 sm:px-6">
-          <p className="text-center text-sm font-semibold text-leaf">{t('How it works', 'Cara kerja')}</p>
-          <h1 className="mx-auto mt-2 max-w-[820px] text-center text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl">
+          <p className="text-sm font-semibold text-leaf">{t('How it works', 'Cara kerja')}</p>
+          <h1 className="mt-2 max-w-[820px] text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl">
             {t('From a satellite hotspot to a firebreak plan.', 'Dari titik panas satelit ke rencana sekat bakar.')}
           </h1>
           <p className="mt-3 text-sm text-ink-3">{t('Tap each step.', 'Ketuk tiap langkah.')}</p>
-          <div className="mt-8">
+          <div className="mt-8" data-guide="cara-steps">
             <StepShowcase steps={flow} label={t('How it works', 'Cara kerja')} />
           </div>
         </header>
@@ -260,7 +260,21 @@ export default async function CaraKerjaPage() {
         </main>
         <SiteFooter />
       </div>
-      <PageGuide id="cara-kerja" title={t('How it works', 'Cara kerja')} steps={flow.slice(0, 4)} auto={false} />
+      <PageGuide
+        id="cara-kerja"
+        title={t('How it works', 'Cara kerja')}
+        goals={[
+          {
+            id: 'learn',
+            label: t('Understand how it works', 'Pahami cara kerjanya'),
+            hint: t('From satellite hotspot to firebreak plan.', 'Dari titik panas satelit ke rencana sekat.'),
+            icon: <IconFlame size={20} />,
+            steps: [
+              { target: 'cara-steps', title: t('Tap each step', 'Ketuk tiap langkah'), body: t('The steps run from the satellite hotspot to the firebreak plan. Tap one to see what happens and why.', 'Langkahnya dari titik panas satelit sampai rencana sekat. Ketuk satu untuk melihat apa yang terjadi dan kenapa.') },
+            ],
+          },
+        ]}
+      />
     </div>
   );
 }
