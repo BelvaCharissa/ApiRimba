@@ -105,9 +105,9 @@ export default async function CaraKerjaPage() {
           <h1 className="mt-2 max-w-[820px] text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl">
             {t('From a satellite hotspot to a firebreak plan.', 'Dari titik panas satelit ke rencana sekat bakar.')}
           </h1>
-          <p className="mt-3 text-sm text-ink-3">{t('Tap each step.', 'Ketuk tiap langkah.')}</p>
+          <p className="mt-3 text-sm text-ink-3">{t('The steps move on by themselves every 6 seconds. Hover to pause, or tap one to read it.', 'Langkah berganti sendiri tiap 6 detik. Arahkan kursor untuk berhenti, atau ketuk satu untuk membacanya.')}</p>
           <div className="mt-8" data-guide="cara-steps">
-            <StepShowcase steps={flow} label={t('How it works', 'Cara kerja')} />
+            <StepShowcase steps={flow} label={t('How it works', 'Cara kerja')} autoMs={6000} />
           </div>
         </header>
       </div>

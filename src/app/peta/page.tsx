@@ -3,8 +3,8 @@ import { Suspense } from 'react';
 import PetaView from '@/components/pantau/PetaView';
 
 export const metadata: Metadata = {
-  title: 'Peta',
-  description: 'Titik panas satelit se-Indonesia secara langsung. Klik titik mana pun untuk menyimulasikan sebaran api, sekat bakar, dan rencana respons di lokasi itu.',
+  title: 'Map & simulation',
+  description: 'Live satellite hotspots across Indonesia. Tap any hotspot to simulate fire spread, firebreaks and a response plan at that spot.',
 };
 
 export default function PetaPage() {

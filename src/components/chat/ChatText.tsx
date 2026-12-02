@@ -9,6 +9,22 @@ const INLINE = /(\*\*[^*\n]+\*\*|\/(?:peta|lapor|bantu|cara-kerja|petugas|admin|
 
 type Block = { kind: 'p'; text: string } | { kind: 'ul' | 'ol'; items: string[] };
 
+/**
+ * Pisahkan baris "FOLLOWUPS: a | b | c" dari jawaban. Selama jawaban masih mengalir, potongan
+ * baris itu disembunyikan agar tidak berkedip di layar.
+ */
+export function splitFollowups(text: string): { body: string; followups: string[] } {
+  const at = text.search(/(^|\n)\s*FOLLOW/);
+  if (at < 0) return { body: text, followups: [] };
+  const tail = text.slice(at).replace(/^\s*FOLLOW\w*:?/, '');
+  const followups = tail
+    .split('|')
+    .map((q) => q.replace(/\*\*/g, '').trim())
+    .filter((q) => q.length > 3)
+    .slice(0, 3);
+  return { body: text.slice(0, at).trim(), followups };
+}
+
 /** Pecah teks jadi paragraf, daftar poin ("- ", "* ", "• "), dan daftar bernomor ("1. "). */
 export function parseBlocks(text: string): Block[] {
   const blocks: Block[] = [];
@@ -60,16 +76,18 @@ function inline(text: string, onNavigate?: () => void): ReactNode[] {
 export default function ChatText({ text, onNavigate }: { text: string; onNavigate?: () => void }) {
   const blocks = parseBlocks(text);
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       {blocks.map((b, i) =>
         b.kind === 'p' ? (
-          <p key={i}>{inline(b.text, onNavigate)}</p>
+          <p key={i} className="text-justify hyphens-auto">
+            {inline(b.text, onNavigate)}
+          </p>
         ) : b.kind === 'ul' ? (
           <ul key={i} className="space-y-1">
             {b.items.map((it, k) => (
               <li key={k} className="flex gap-2">
                 <span aria-hidden="true" className="mt-[9px] size-1.5 shrink-0 rounded-full bg-leaf" />
-                <span>{inline(it, onNavigate)}</span>
+                <span className="text-justify hyphens-auto">{inline(it, onNavigate)}</span>
               </li>
             ))}
           </ul>
@@ -78,7 +96,7 @@ export default function ChatText({ text, onNavigate }: { text: string; onNavigat
             {b.items.map((it, k) => (
               <li key={k} className="flex gap-2">
                 <span className="num mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-white/10 text-[11px] font-bold text-ink">{k + 1}</span>
-                <span>{inline(it, onNavigate)}</span>
+                <span className="text-justify hyphens-auto">{inline(it, onNavigate)}</span>
               </li>
             ))}
           </ol>

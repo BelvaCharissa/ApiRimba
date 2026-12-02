@@ -93,7 +93,7 @@ html[data-theme='light'] .hover\:text-white:hover {
 }
 /* teks putih di panel kaca mengikuti tinta */
 html[data-theme='light'] .glass.text-white,
-html[data-theme='light'] .glass .text-white:not(.grad-fire):not(.grad-sun) {
+html[data-theme='light'] .glass .text-white:not(.grad-fire):not(.grad-sun):not(.on-color):not([class*='bg-[#']):not([class*='bg-black']) {
   color: var(--color-ink);
 }
 

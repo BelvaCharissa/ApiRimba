@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseBlocks } from '@/components/chat/ChatText';
+import { parseBlocks, splitFollowups } from '@/components/chat/ChatText';
 
 describe('parseBlocks (format jawaban asisten)', () => {
   it('memisahkan paragraf, poin, dan langkah bernomor', () => {
@@ -16,5 +16,18 @@ describe('parseBlocks (format jawaban asisten)', () => {
       { kind: 'p', text: 'Judul' },
       { kind: 'p', text: 'Isi' },
     ]);
+  });
+});
+
+describe('splitFollowups (pertanyaan lanjutan)', () => {
+  it('memisahkan baris FOLLOWUPS dari jawaban', () => {
+    const r = splitFollowups('Buka /lapor.\n1. Ambil foto.\nFOLLOWUPS: Kapan disetujui? | Kenapa ditolak? | Cara cek status?');
+    expect(r.body).toBe('Buka /lapor.\n1. Ambil foto.');
+    expect(r.followups).toEqual(['Kapan disetujui?', 'Kenapa ditolak?', 'Cara cek status?']);
+  });
+
+  it('menyembunyikan baris yang baru setengah mengalir', () => {
+    expect(splitFollowups('Jawaban.\nFOLLOW').body).toBe('Jawaban.');
+    expect(splitFollowups('Jawaban tanpa saran.').followups).toEqual([]);
   });
 });

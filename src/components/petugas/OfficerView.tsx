@@ -8,7 +8,7 @@ import { StatusPill, useAiLabel, useCategoryLabel, type AiLabel } from '@/compon
 import { PledgeStepper } from '@/components/bantu/BantuView';
 import { Button, ButtonLink, Spinner } from '@/components/ui/primitives';
 import SiteHeader from '@/components/ui/SiteHeader';
-import { aidInfo, type AidType, DROPOFF, type Dropoff, PLEDGE_STEPS, type PledgeStatus, pledgeStatusLabel } from '@/lib/aid';
+import { aidInfo, type AidType, DROPOFF, type Dropoff, type PledgeStatus, pledgeStatusLabel } from '@/lib/aid';
 import { locale } from '@/lib/i18n';
 
 interface OReport {
@@ -334,15 +334,15 @@ function ReportCard({ r, onAct, readOnly, demo }: { r: OReport; onAct: (b: Recor
 
 function PledgeRow({ p, onAct, readOnly, demo }: { p: OPledge; onAct: (b: Record<string, unknown>) => Promise<void>; readOnly: boolean; demo: boolean }) {
   const t = useT();
-  const [status, setStatus] = useState<PledgeStatus>(p.status);
   const [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<PledgeStatus | null>(null);
   const a = aidInfo(p.aid_type);
-  const save = async () => {
-    setBusy(true);
+  const open = p.status !== 'distributed' && p.status !== 'cancelled';
+  const save = async (status: PledgeStatus) => {
+    setBusy(status);
     await onAct({ action: 'pledge', id: p.id, status, note: note || undefined });
     setNote('');
-    setBusy(false);
+    setBusy(null);
   };
   return (
     <li className="glass rounded-[18px] p-4 text-sm">
@@ -365,31 +365,26 @@ function PledgeRow({ p, onAct, readOnly, demo }: { p: OPledge; onAct: (b: Record
         <PledgeStepper status={p.status} />
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value as PledgeStatus)}
-          disabled={readOnly}
-          aria-label={t('New status', 'Status baru')}
-          className="h-10 rounded-[10px] border border-line-strong bg-black/40 px-2 text-sm text-ink"
-        >
-          {[...PLEDGE_STEPS.map((s) => s.key), 'cancelled' as const].map((k) => (
-            <option key={k} value={k}>
-              {pledgeStatusLabel(k)}
-            </option>
-          ))}
-        </select>
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={300}
-          disabled={readOnly}
+          disabled={readOnly || !open}
           placeholder={t('Note for the donor (optional)', 'Catatan untuk donatur (opsional)')}
           className="h-10 min-w-0 flex-1 rounded-[10px] border border-line-strong bg-black/25 px-3 text-sm text-ink placeholder:text-ink-3 focus:border-sun focus:outline-none"
         />
-        <Button size="sm" disabled={busy || readOnly || (status === p.status && !note)} onClick={save}>
-          {t('Update', 'Perbarui')}
+        <Button size="sm" disabled={busy !== null || readOnly || !open} onClick={() => save('confirmed')}>
+          {busy === 'confirmed' ? t('Saving...', 'Menyimpan...') : t('Confirm and complete', 'Konfirmasi dan selesaikan')}
+        </Button>
+        <Button size="sm" variant="ghost" disabled={busy !== null || readOnly || !open} onClick={() => save('cancelled')}>
+          {t('Cancel pledge', 'Batalkan')}
         </Button>
       </div>
+      <p className="mt-2 text-xs text-ink-3">
+        {open
+          ? t('Confirming marks it On the way, Received and Distributed in one go. The donor sees every step at once.', 'Konfirmasi langsung menandai Dalam perjalanan, Diterima posko, dan Disalurkan. Donatur langsung melihat semua tahap.')
+          : t('This pledge is finished.', 'Janji bantuan ini sudah selesai.')}
+      </p>
     </li>
   );
 }

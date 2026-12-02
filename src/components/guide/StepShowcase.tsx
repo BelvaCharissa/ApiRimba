@@ -22,13 +22,22 @@ export interface ShowcaseStep {
 export default function StepShowcase({ steps, label, autoMs }: { steps: ShowcaseStep[]; label: string; autoMs?: number }) {
   const [i, setI] = useState(0);
   const [auto, setAuto] = useState(Boolean(autoMs));
+  const [hover, setHover] = useState(false);
+  const running = auto && !hover;
 
   useEffect(() => {
-    if (!auto || !autoMs || typeof window === 'undefined') return;
+    if (!running || !autoMs || typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = window.setInterval(() => setI((v) => (v + 1) % steps.length), autoMs);
-    return () => window.clearInterval(id);
-  }, [auto, autoMs, steps.length]);
+    const id = window.setTimeout(() => setI((v) => (v + 1) % steps.length), autoMs);
+    return () => window.clearTimeout(id);
+  }, [running, autoMs, steps.length, i]);
+
+  // Setelah pengguna memilih satu langkah, putar otomatis lagi setelah 15 detik.
+  useEffect(() => {
+    if (auto || !autoMs) return;
+    const id = window.setTimeout(() => setAuto(true), 15000);
+    return () => window.clearTimeout(id);
+  }, [auto, autoMs, i]);
 
   const pick = (k: number) => {
     setI(k);
@@ -37,7 +46,7 @@ export default function StepShowcase({ steps, label, autoMs }: { steps: Showcase
   const s = steps[i];
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-6">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-6" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       <div role="tablist" aria-label={label} className="grid content-start gap-2 sm:grid-cols-2 lg:grid-cols-1">
         {steps.map((st, k) => {
           const on = k === i;
@@ -59,7 +68,7 @@ export default function StepShowcase({ steps, label, autoMs }: { steps: Showcase
                 <span className={`block font-semibold ${on ? 'text-ink' : 'text-ink-2 group-hover:text-ink'}`}>{st.title}</span>
                 <span className="mt-0.5 line-clamp-2 block text-sm leading-5 text-ink-3">{st.body}</span>
               </span>
-              {on && auto && autoMs && (
+              {on && running && autoMs && (
                 <span
                   key={`progress-${i}`}
                   aria-hidden="true"
@@ -75,7 +84,7 @@ export default function StepShowcase({ steps, label, autoMs }: { steps: Showcase
         <div key={i} className="showcase-in">
           <figure className="relative overflow-hidden border-b border-line">
             {s.art}
-            <figcaption className="absolute bottom-3 left-3 rounded-full bg-[#0b1d15]/85 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
+            <figcaption className="on-color absolute bottom-3 left-3 rounded-full bg-[#0b1d15]/85 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm">
               {label}: {i + 1}
             </figcaption>
           </figure>

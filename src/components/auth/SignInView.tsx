@@ -1,5 +1,6 @@
 'use client';
 
+import { Sticker } from '@/components/ui/Sticker';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
@@ -109,34 +110,26 @@ export default function SignInView() {
       <p className="mb-3 text-sm leading-6 text-ink-2">
         {t('Pick a demo role. One tap signs you in.', 'Pilih peran demo. Satu ketukan langsung masuk.')}
       </p>
-      <div className="grid gap-2 sm:grid-cols-3">
-        <button
-          type="button"
-          onClick={citizenDemo}
-          disabled={busy !== ''}
-          className="rounded-[16px] border border-line-strong bg-white/[0.04] p-3 text-left transition hover:border-leaf/60 hover:bg-white/[0.08] disabled:opacity-50"
-        >
-          <p className="text-sm font-bold text-ink">{t('Citizen', 'Warga')}</p>
-          <p className="mt-1 text-xs leading-5 text-ink-3">{busy === 'citizen' ? t('Opening...', 'Membuka...') : t('Tap to open demo', 'Ketuk untuk buka demo')}</p>
-        </button>
-        <button
-          type="button"
-          onClick={demo}
-          disabled={busy !== ''}
-          className="rounded-[16px] border border-sun/30 bg-sun/[0.06] p-3 text-left transition hover:border-sun hover:bg-sun/[0.12] disabled:opacity-50"
-        >
-          <p className="text-sm font-bold text-ink">{t('Verifier', 'Petugas verifikasi')}</p>
-          <p className="mt-1 text-xs leading-5 text-ink-3">{busy === 'demo' ? t('Opening...', 'Membuka...') : t('Tap to verify reports', 'Ketuk untuk verifikasi laporan')}</p>
-        </button>
-        <button
-          type="button"
-          onClick={adminDemo}
-          disabled={busy !== ''}
-          className="rounded-[16px] border border-[#7cc7ee]/30 bg-[#7cc7ee]/[0.06] p-3 text-left transition hover:border-[#7cc7ee]/70 hover:bg-[#7cc7ee]/[0.12] disabled:opacity-50"
-        >
-          <p className="text-sm font-bold text-ink">{t('Admin', 'Admin')}</p>
-          <p className="mt-1 text-xs leading-5 text-ink-3">{busy === 'admin' ? t('Opening...', 'Membuka...') : t('Tap to manage all areas', 'Ketuk untuk kelola semua area')}</p>
-        </button>
+      <div className="grid grid-cols-3 gap-2">
+        {(
+          [
+            { key: 'citizen', icon: 'citizen', onClick: citizenDemo, name: t('Citizen', 'Warga'), what: t('Report and help', 'Lapor dan bantu') },
+            { key: 'demo', icon: 'verifier', onClick: demo, name: t('Verifier', 'Verifikator'), what: t('Check reports', 'Periksa laporan') },
+            { key: 'admin', icon: 'admin', onClick: adminDemo, name: t('Admin', 'Admin'), what: t('Manage accounts', 'Kelola akun') },
+          ] as const
+        ).map((r) => (
+          <button
+            key={r.key}
+            type="button"
+            onClick={r.onClick}
+            disabled={busy !== ''}
+            className="group flex flex-col items-center rounded-[18px] border border-line-strong bg-card px-2 pb-3 pt-3 text-center transition hover:-translate-y-0.5 hover:border-sun hover:shadow-card disabled:opacity-50"
+          >
+            <Sticker name={r.icon} size={76} className="transition-transform group-hover:scale-105" />
+            <span className="mt-1.5 text-sm font-bold text-ink">{r.name}</span>
+            <span className="mt-0.5 text-[11px] leading-4 text-ink-3">{busy === r.key ? t('Opening...', 'Membuka...') : r.what}</span>
+          </button>
+        ))}
       </div>
 
       <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ink-3">

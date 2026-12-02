@@ -6,7 +6,7 @@ import { useLang } from '@/components/i18n/LangProvider';
 import { useViewer } from '@/components/auth/useViewer';
 import { IconChat, IconClose, IconSend } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/primitives';
-import ChatText from './ChatText';
+import ChatText, { splitFollowups } from './ChatText';
 
 interface Msg {
   role: 'user' | 'model';
@@ -180,17 +180,39 @@ export default function ChatWidget() {
                 </div>
               </div>
             )}
-            {msgs.map((m, i) => (
-              <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                {m.role === 'user' ? (
-                  <p className="grad-sun max-w-[85%] whitespace-pre-wrap rounded-[16px] rounded-br-[4px] px-3.5 py-2.5 text-sm leading-6">{m.text}</p>
-                ) : (
-                  <div className="max-w-[88%] rounded-[16px] rounded-bl-[4px] bg-black/30 px-3.5 py-2.5 text-sm leading-6 text-ink-2">
-                    <ChatText text={m.text} onNavigate={() => setOpen(false)} />
+            {msgs.map((m, i) => {
+              if (m.role === 'user')
+                return (
+                  <div key={i} className="flex justify-end">
+                    <p className="grad-sun max-w-[85%] whitespace-pre-wrap rounded-[16px] rounded-br-[4px] px-3.5 py-2.5 text-sm leading-6">{m.text}</p>
                   </div>
-                )}
-              </div>
-            ))}
+                );
+              const { body, followups } = splitFollowups(m.text);
+              const lastAnswer = i === msgs.length - 1 && !busy;
+              return (
+                <div key={i} className="flex flex-col items-start gap-2">
+                  <div className="max-w-[92%] rounded-[16px] rounded-bl-[4px] bg-black/30 px-4 py-3 text-sm leading-6 text-ink-2">
+                    <ChatText text={body} onNavigate={() => setOpen(false)} />
+                  </div>
+                  {lastAnswer && followups.length > 0 && (
+                    <div className="w-full">
+                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-3">{t('Ask next', 'Tanya lanjut')}</p>
+                      <div className="flex flex-col items-start gap-1.5">
+                        {followups.map((f) => (
+                          <button
+                            key={f}
+                            onClick={() => void send(f)}
+                            className="rounded-[12px] border border-line-strong px-3 py-1.5 text-left text-xs font-semibold text-ink hover:bg-white/10"
+                          >
+                            {f}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
             {busy && msgs[msgs.length - 1]?.role !== 'model' && (
               <p className="flex items-center gap-2 text-xs text-ink-3">
                 <Spinner size={14} /> {t('Thinking...', 'Sedang berpikir...')}

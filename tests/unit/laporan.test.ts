@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pledgeStatusLabel, pledgeStepIndex } from '@/lib/aid';
-import { isClearlyNotFire, parseCheck } from '@/lib/vision';
+import { isClearlyNotFire, parseCheck, ruleVerdict } from '@/lib/vision';
 import { stampTime, zoneOf } from '@/lib/watermark';
 
 describe('pemeriksaan foto oleh AI', () => {
@@ -9,8 +9,9 @@ describe('pemeriksaan foto oleh AI', () => {
       label: 'smoke',
       confidence: 0.82,
       reason: 'Asap tebal di atas kebun.',
+      verdict: null,
     });
-    expect(parseCheck('```json\n{"label":"fire","confidence":1.4}\n```')).toEqual({ label: 'fire', confidence: 1, reason: '' });
+    expect(parseCheck('```json\n{"label":"fire","confidence":1.4}\n```')).toEqual({ label: 'fire', confidence: 1, reason: '', verdict: null });
   });
 
   it('menolak label yang tidak dikenal atau JSON rusak', () => {
@@ -19,11 +20,21 @@ describe('pemeriksaan foto oleh AI', () => {
   });
 
   it('hanya menolak foto bila AI yakin tidak ada api', () => {
-    const base = { reason: '', model: 'x' };
+    const base = { reason: '', model: 'x', verdict: 'needs_check' as const };
     expect(isClearlyNotFire({ ...base, label: 'none', confidence: 0.9 })).toBe(true);
     expect(isClearlyNotFire({ ...base, label: 'none', confidence: 0.5 })).toBe(false);
     expect(isClearlyNotFire({ ...base, label: 'unclear', confidence: 0.9 })).toBe(false);
     expect(isClearlyNotFire(null)).toBe(false);
+  });
+
+  it('menilai foto bersama lokasi', () => {
+    const at = { province: 'Riau', category: 'smoke', satelliteKm: 2, exifKm: null, ageHours: 1 };
+    expect(ruleVerdict('smoke', at)).toBe('likely_real');
+    expect(ruleVerdict('smoke', { ...at, satelliteKm: 24 })).toBe('needs_check');
+    expect(ruleVerdict('smoke', { ...at, satelliteKm: 24, exifKm: 0.3 })).toBe('likely_real');
+    expect(ruleVerdict('fire', { ...at, ageHours: 72 })).toBe('unlikely');
+    expect(ruleVerdict('none', at)).toBe('unlikely');
+    expect(ruleVerdict('unclear', at)).toBe('needs_check');
   });
 });
 

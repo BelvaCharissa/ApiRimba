@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
 import { useLang } from '@/components/i18n/LangProvider';
 import { Logo } from '@/components/ui/Logo';
+import { Sticker } from '@/components/ui/Sticker';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 
 /**
@@ -14,9 +15,9 @@ import ThemeToggle from '@/components/ui/ThemeToggle';
 export default function AuthShell({ eyebrow, title, lead, children }: { eyebrow: string; title: string; lead?: string; children: ReactNode }) {
   const { lang, setLang, t } = useLang();
   const roles = [
-    { name: t('Citizen', 'Warga'), body: t('Watch hotspots, report fires, pledge aid.', 'Pantau titik panas, lapor api, janjikan bantuan.') },
-    { name: t('Verifier', 'Verifikator'), body: t('Check citizen reports and mark them verified.', 'Periksa laporan warga dan tandai terverifikasi.') },
-    { name: t('Admin', 'Admin'), body: t('Manage areas, officers and aid campaigns.', 'Kelola wilayah, petugas, dan kampanye bantuan.') },
+    { icon: 'citizen' as const, name: t('Citizen', 'Warga'), body: t('Watch hotspots, report fires, pledge aid.', 'Pantau titik panas, lapor api, janjikan bantuan.') },
+    { icon: 'verifier' as const, name: t('Verifier', 'Verifikator'), body: t('Check citizen reports and confirm aid deliveries.', 'Periksa laporan warga dan konfirmasi penyaluran bantuan.') },
+    { icon: 'admin' as const, name: t('Admin', 'Admin'), body: t('Manage accounts, roles and access.', 'Kelola akun, peran, dan akses.') },
   ];
   return (
     <div className="grid min-h-dvh bg-paper text-ink lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
@@ -32,8 +33,8 @@ export default function AuthShell({ eyebrow, title, lead, children }: { eyebrow:
           {lead && <p className="mt-4 max-w-[420px] text-base leading-7 text-ink-2">{lead}</p>}
           <ul className="mt-8 space-y-3">
             {roles.map((r) => (
-              <li key={r.name} className="flex gap-3 rounded-[16px] border border-white/10 bg-white/5 p-4">
-                <span className="mt-1.5 size-2 shrink-0 rounded-full bg-leaf" aria-hidden="true" />
+              <li key={r.name} className="flex items-center gap-4 rounded-[18px] border border-white/10 bg-white/5 p-3.5">
+                <Sticker name={r.icon} size={60} />
                 <span>
                   <span className="block text-sm font-bold">{r.name}</span>
                   <span className="block text-sm leading-6 text-ink-2">{r.body}</span>

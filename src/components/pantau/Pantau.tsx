@@ -535,7 +535,7 @@ export default function Pantau() {
                     {i.count} {t('hotspots', 'titik')} · {t('fire', 'api')} {frpText(i.maxFrp)} ({nf(i.maxFrp)} MW) · {agoText(tm - Date.parse(i.lastSeen))}
                   </span>
                   <span className="mt-1 flex flex-wrap gap-1">
-                    {fresh && <span className="rounded-[6px] bg-[#b3261e] px-1.5 py-0.5 text-[11px] font-bold text-white">{t('New', 'Baru')}</span>}
+                    {fresh && <span className="rounded-[6px] on-color bg-[#b3261e] px-1.5 py-0.5 text-[11px] font-bold text-white">{t('New', 'Baru')}</span>}
                     {i.count >= 10 && <span className="rounded-[6px] bg-white/10 px-1.5 py-0.5 text-[11px] font-bold text-ink-2">{t('Large', 'Besar')}</span>}
                     {i.maxFrp >= 30 && <span className="rounded-[6px] bg-white/10 px-1.5 py-0.5 text-[11px] font-bold text-ink-2">{t('Very strong', 'Sangat kuat')}</span>}
                   </span>
@@ -756,7 +756,7 @@ export default function Pantau() {
         <div data-guide="peta-map" className="absolute inset-0">
           <PantauMap
             items={layers.hotspots || layers.heat ? visible : []}
-            reports={reports ?? []}
+            reports={(reports ?? []).filter((r) => r.status !== 'rejected')}
             cursor={tm}
             air={weather?.air ?? []}
             provinceCounts={provCounts}

@@ -6,7 +6,7 @@ import { type FormEvent, useCallback, useEffect, useMemo, useState } from 'react
 import { useT } from '@/components/i18n/LangProvider';
 import { useViewer } from '@/components/auth/useViewer';
 import PageGuide, { type GuideGoal } from '@/components/guide/PageGuide';
-import { ArtCamera, ArtCheck, ArtOfficer, ArtPin } from '@/components/guide/art';
+import { Sticker } from '@/components/ui/Sticker';
 import { IconAlert, IconCamera, IconCheck, IconClose, IconPin } from '@/components/ui/icons';
 import { Button, Spinner } from '@/components/ui/primitives';
 import SiteFooter from '@/components/ui/SiteFooter';
@@ -18,7 +18,7 @@ import { stampTime, watermarkPhoto } from '@/lib/watermark';
 import { enqueueReport, isNetworkError, queueSupported } from '@/lib/offline/queue';
 import QueuedReports from './QueuedReports';
 import ReportLookup, { reportCode } from './ReportLookup';
-import ReportList, { type AiLabel, type PublicReport, StatusPill, useAiLabel } from './ReportList';
+import { type AiLabel, type PublicReport, ReportFeed, StatusPill, useAiLabel } from './ReportList';
 
 const LocationPicker = dynamic(() => import('./LocationPicker'), { ssr: false, loading: () => <div className="skeleton h-[320px] rounded-[16px]" /> });
 const CameraCapture = dynamic(() => import('./CameraCapture'), { ssr: false });
@@ -247,7 +247,7 @@ export default function LaporView() {
     setDesc('');
   };
 
-  const points = useMemo(() => (reports ?? []).map((r) => ({ lat: r.lat, lon: r.lon, kind: 'report' as const })), [reports]);
+  const points = useMemo(() => (reports ?? []).filter((r) => r.status !== 'rejected').map((r) => ({ lat: r.lat, lon: r.lon, kind: 'report' as const })), [reports]);
   const cats: { key: Category; label: string; hint: string }[] = [
     { key: 'fire', label: t('Open fire', 'Api terlihat'), hint: t('Flames are visible', 'Nyala api terlihat') },
     { key: 'smoke', label: t('Smoke only', 'Asap saja'), hint: t('Smoke rising, no flames seen', 'Asap naik, api tidak terlihat') },
@@ -258,7 +258,7 @@ export default function LaporView() {
 
   const guide = [
     {
-      art: <ArtCamera />,
+      art: 'camera' as const,
       title: t('1. Take a photo on the spot', '1. Foto langsung di lokasi'),
       body: t(
         'Tap "Open camera". A live photo is trusted more than one from the gallery. Stay at a safe distance, upwind.',
@@ -266,7 +266,7 @@ export default function LaporView() {
       ),
     },
     {
-      art: <ArtPin />,
+      art: 'pin' as const,
       title: t('2. Confirm the location', '2. Pastikan lokasinya'),
       body: t(
         'Your GPS fills it in. You can tap the map to move the pin to where the fire is. Only places in Indonesia are accepted.',
@@ -274,7 +274,7 @@ export default function LaporView() {
       ),
     },
     {
-      art: <ArtCheck />,
+      art: 'satellite' as const,
       title: t('3. The photo gets a stamp and an AI check', '3. Foto diberi cap dan dicek AI'),
       body: t(
         'Date, time, coordinates and province are printed onto the photo. AI checks that it really shows fire, smoke or burnt land; we compare it with satellite hotspots.',
@@ -282,7 +282,7 @@ export default function LaporView() {
       ),
     },
     {
-      art: <ArtOfficer />,
+      art: 'verifier' as const,
       title: t('4. An officer confirms it', '4. Petugas mengonfirmasi'),
       body: t(
         'A BPBD officer reviews each report and marks it "Verified" or rejects it. You can follow the status in the list below.',
@@ -366,15 +366,19 @@ export default function LaporView() {
           ) : (
             <form onSubmit={submit} className="glass space-y-6 rounded-[24px] p-5 sm:p-6" noValidate>
               {/* progres langkah */}
-              <ol className="grid grid-cols-4 gap-2" aria-label={t('Progress', 'Progres')}>
+              <ol className="grid grid-cols-4 gap-2 rounded-[18px] bg-sunken p-3" aria-label={t('Progress', 'Progres')}>
                 {stepTitles.map((s, i) => (
-                  <li key={s} className="text-center">
-                    <span
-                      className={`num mx-auto grid size-8 place-items-center rounded-full text-xs font-bold ${progress[i] ? 'grad-sun' : 'bg-white/10 text-ink-3'}`}
-                    >
-                      {progress[i] ? <IconCheck size={14} /> : i + 1}
+                  <li key={s} className="relative text-center">
+                    <span className="relative mx-auto block w-fit">
+                      <Sticker name={(['camera', 'pin', 'flag', 'doc-check'] as const)[i]} size={52} className={progress[i] ? '' : 'opacity-60'} />
+                      <span
+                        className={`num absolute -right-1 -top-1 grid size-6 place-items-center rounded-full text-[11px] font-bold ring-2 ring-card ${progress[i] ? 'grad-sun' : 'bg-card text-ink-2'}`}
+                      >
+                        {progress[i] ? <IconCheck size={12} /> : i + 1}
+                      </span>
                     </span>
-                    <span className={`mt-1 block text-[11px] font-semibold ${progress[i] ? 'text-ink' : 'text-ink-3'}`}>{s}</span>
+                    <span className={`mt-1.5 block text-sm font-semibold ${progress[i] ? 'text-ink' : 'text-ink-2'}`}>{s}</span>
+                    <span className={`block text-[11px] ${progress[i] ? 'text-ok-ink' : 'text-ink-3'}`}>{progress[i] ? t('Done', 'Selesai') : t('To do', 'Belum')}</span>
                   </li>
                 ))}
               </ol>
@@ -567,19 +571,54 @@ export default function LaporView() {
 
           <aside className="min-w-0 space-y-3">
             <QueuedReports />
-            <div className="glass rounded-[20px] p-5">
-              <p className="font-semibold text-ink">{t('How a report is confirmed', 'Cara laporan dikonfirmasi')}</p>
-              <ol className="mt-4 space-y-4">
+            <div className="rounded-[20px] bg-card p-5 shadow-card">
+              <p className="text-lg font-bold text-ink">{t('How a report is confirmed', 'Cara laporan dikonfirmasi')}</p>
+              <ol className="mt-4 space-y-3">
                 {guide.map((g) => (
-                  <li key={g.title} className="grid grid-cols-[120px_1fr] items-start gap-3">
-                    <span className="block overflow-hidden rounded-[12px] bg-black/25">{g.art}</span>
+                  <li key={g.title} className="flex items-start gap-3 rounded-[16px] bg-sunken p-3">
+                    <Sticker name={g.art} size={56} />
                     <span className="text-sm leading-6 text-ink-2">
-                      <b className="block text-ink">{g.title}</b>
+                      <b className="block text-base text-ink">{g.title}</b>
                       {g.body}
                     </span>
                   </li>
                 ))}
               </ol>
+            </div>
+            <div className="rounded-[20px] bg-card p-5 shadow-card">
+              <p className="text-lg font-bold text-ink">{t('When is a report approved?', 'Kapan laporan disetujui?')}</p>
+              <p className="mt-1 text-sm leading-6 text-ink-2">
+                {t('The AI checks the photo and the location together. Both must point to a real fire.', 'AI memeriksa foto dan lokasi bersamaan. Keduanya harus menunjukkan api sungguhan.')}
+              </p>
+              <div className="mt-3 rounded-[14px] bg-ok-ink/10 p-3">
+                <p className="flex items-center gap-2 text-sm font-bold text-ok-ink">
+                  <Sticker name="check" size={28} bare /> {t('Approved when all of these hold', 'Disetujui bila semua terpenuhi')}
+                </p>
+                <ul className="mt-2 space-y-1 pl-1 text-sm leading-6 text-ink-2">
+                  <li>1. {t('The AI sees flames, smoke or burnt land in the photo.', 'AI melihat api, asap, atau lahan terbakar di foto.')}</li>
+                  <li>2. {t('A satellite hotspot from the last 48 hours, or the photo GPS, is within 5 km of the pin.', 'Ada titik panas satelit 48 jam terakhir, atau GPS foto, paling jauh 5 km dari pin.')}</li>
+                  <li>3. {t('The photo was taken in the last 48 hours.', 'Foto diambil dalam 48 jam terakhir.')}</li>
+                  <li>4. {t('An officer then confirms it and passes it to BPBD.', 'Lalu petugas mengonfirmasi dan meneruskannya ke BPBD.')}</li>
+                </ul>
+              </div>
+              <div className="mt-3 rounded-[14px] bg-warn-ink/10 p-3">
+                <p className="flex items-center gap-2 text-sm font-bold text-warn-ink">
+                  <Sticker name="calendar" size={28} bare /> {t('Waiting for an officer', 'Menunggu petugas')}
+                </p>
+                <p className="mt-1 text-sm leading-6 text-ink-2">{t('The photo shows fire, but no hotspot or GPS is close enough yet. An officer decides.', 'Foto berisi api, tapi belum ada titik panas atau GPS yang cukup dekat. Petugas yang memutuskan.')}</p>
+              </div>
+              <div className="mt-3 rounded-[14px] bg-danger-ink/10 p-3">
+                <p className="flex items-center gap-2 text-sm font-bold text-danger-ink">
+                  <Sticker name="cross" size={28} bare /> {t('Not approved when', 'Tidak disetujui bila')}
+                </p>
+                <ul className="mt-2 space-y-1 pl-1 text-sm leading-6 text-ink-2">
+                  <li>1. {t('The AI sees no fire (a sunset, a lamp, green forest). The photo is sent back at once.', 'AI tidak melihat api (matahari terbenam, lampu, hutan hijau). Foto langsung dikembalikan.')}</li>
+                  <li>2. {t('It is only haze and the nearest hotspot is far away.', 'Hanya kabut asap dan titik panas terdekat jauh.')}</li>
+                  <li>3. {t('The photo is old, or the same photo was already sent.', 'Fotonya lama, atau foto yang sama sudah pernah dikirim.')}</li>
+                  <li>4. {t('The place is outside Indonesia or at sea.', 'Lokasinya di luar Indonesia atau di laut.')}</li>
+                </ul>
+              </div>
+              <p className="mt-3 text-xs leading-5 text-ink-3">{t('See real examples of each in the reports below.', 'Lihat contoh nyata masing-masing di daftar laporan di bawah.')}</p>
             </div>
             <div className="glass rounded-[20px] p-5 text-sm leading-6 text-ink-2">
               <p className="font-semibold text-ink">{t('Stay safe', 'Tetap aman')}</p>
@@ -600,7 +639,7 @@ export default function LaporView() {
           <div className="mt-5 max-w-[560px]">
             <ReportLookup reports={reports} />
           </div>
-          <div className="mt-5">{reports ? <ReportList reports={reports} compact /> : <div className="skeleton h-40 rounded-[20px]" />}</div>
+          <div className="mt-5">{reports ? <ReportFeed reports={reports} /> : <div className="skeleton h-40 rounded-[20px]" />}</div>
         </section>
         <SiteFooter />
       </div>

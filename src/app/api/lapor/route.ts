@@ -22,7 +22,7 @@ interface ReportRow {
   category: 'fire' | 'smoke' | 'burnt';
   description: string;
   photo_path: string;
-  status: 'matched' | 'pending' | 'verified';
+  status: 'matched' | 'pending' | 'verified' | 'rejected';
   satellite_km: number | string | null;
   exif_km: number | string | null;
   reporter: string | null;
@@ -33,6 +33,10 @@ interface ReportRow {
   photo_taken_at?: string | null;
   reviewed_at?: string | null;
   review_note?: string | null;
+  ai_reason?: string | null;
+  sample?: boolean | null;
+  photo_credit?: string | null;
+  photo_credit_url?: string | null;
 }
 
 const num = (v: number | string | null | undefined) => (v === null || v === undefined ? null : Number(v));
@@ -63,7 +67,11 @@ export async function GET() {
     photo_taken_at: r.photo_taken_at ?? null,
     reviewed_at: r.reviewed_at ?? null,
     review_note: r.review_note ?? null,
-    photo_url: base + photo_path,
+    ai_reason: r.ai_reason ?? null,
+    sample: r.sample ?? false,
+    photo_credit: r.photo_credit ?? null,
+    photo_credit_url: r.photo_credit_url ?? null,
+    photo_url: photo_path.startsWith('reports/sample/') ? `/img/reports/${photo_path.slice('reports/sample/'.length)}` : base + photo_path,
   }));
   return Response.json({ reports, storage: 'supabase' }, { headers: { 'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=60' } });
 }
@@ -141,21 +149,6 @@ export async function POST(req: Request) {
   const ageH = takenMs === null ? null : (Date.now() - takenMs) / 3600_000;
   const tooOld = ageH !== null && ageH > MAX_AGE_H;
 
-  // AI: apakah foto memperlihatkan api / asap / bekas terbakar
-  const ai = await checkFirePhoto(bytes, kind.mime);
-  if (isClearlyNotFire(ai)) {
-    return Response.json(
-      {
-        error: {
-          code: 'not_fire',
-          message: `The photo does not appear to show fire, smoke or burnt land. ${ai?.reason ?? ''}`.trim(),
-        },
-        ai,
-      },
-      { status: 422 },
-    );
-  }
-
   // titik panas satelit terdekat dalam 48 jam
   let satelliteKm: number | null = null;
   try {
@@ -171,6 +164,22 @@ export async function POST(req: Request) {
     }
   } catch {
     // tanpa pembanding satelit
+  }
+
+  // AI: apakah foto memperlihatkan api / asap / bekas terbakar
+  // AI menilai foto BERSAMA lokasi: jarak titik panas, GPS foto, dan umur foto ikut dikirim.
+  const ai = await checkFirePhoto(bytes, kind.mime, { province: place, category, satelliteKm, exifKm, ageHours: ageH });
+  if (isClearlyNotFire(ai)) {
+    return Response.json(
+      {
+        error: {
+          code: 'not_fire',
+          message: `The photo does not appear to show fire, smoke or burnt land. ${ai?.reason ?? ''}`.trim(),
+        },
+        ai,
+      },
+      { status: 422 },
+    );
   }
 
   // Klien bersesi: laporan dari warga yang sedang masuk tercatat di akunnya (user_id = auth.uid()).

@@ -1,5 +1,6 @@
 'use client';
 
+import { Sticker, type StickerName } from '@/components/ui/Sticker';
 import { t as tr } from '@/lib/i18n';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -7,7 +8,6 @@ import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useT } from '@/components/i18n/LangProvider';
 import { useViewer } from '@/components/auth/useViewer';
 import PageGuide, { type GuideGoal } from '@/components/guide/PageGuide';
-import { ArtAid, ArtOfficer, ArtTrack, ArtTruck } from '@/components/guide/art';
 import { IconArrowRight, IconCheck, IconClose, IconHand, IconPin } from '@/components/ui/icons';
 import { Button, Spinner } from '@/components/ui/primitives';
 import ShareQr from '@/components/ui/ShareQr';
@@ -61,6 +61,8 @@ function Bar({ pct, done = 0 }: { pct: number; done?: number }) {
   );
 }
 
+const STEP_ICON: Record<string, StickerName> = { pledged: 'doc-check', confirmed: 'chat-check', sent: 'box-moving', received: 'gift', distributed: 'party' };
+
 /** Tahap penyaluran: Dijanjikan, Dikonfirmasi, Dalam perjalanan, Diterima posko, Disalurkan. */
 export function PledgeStepper({ status, compact = false }: { status: PledgeStatus; compact?: boolean }) {
   const t = useT();
@@ -70,6 +72,7 @@ export function PledgeStepper({ status, compact = false }: { status: PledgeStatu
     <ol className="grid grid-cols-5 gap-1" aria-label={pledgeStatusLabel(status)}>
       {PLEDGE_STEPS.map((s, k) => (
         <li key={s.key} className="min-w-0 text-center">
+          {!compact && <Sticker name={STEP_ICON[s.key]} size={44} className={`mx-auto mb-1.5 transition-opacity ${k <= at ? '' : 'opacity-35 grayscale'}`} />}
           <span className={`block h-1.5 rounded-full ${k <= at ? 'bg-[linear-gradient(90deg,#9be15d,#ffd24a)]' : 'bg-white/10'}`} />
           {!compact && (
             <span className={`mt-1.5 block truncate text-[11px] leading-4 ${k === at ? 'font-bold text-ink' : k < at ? 'text-ink-2' : 'text-ink-3'}`}>{s.label()}</span>
@@ -138,10 +141,10 @@ export default function BantuView() {
   const totalDonors = [...pledged.donors.values()].reduce((s, v) => s + v, 0);
 
   const flow = [
-    { art: <ArtAid />, title: t('1. Pick a post and pledge', '1. Pilih posko dan janjikan'), body: t('Choose what you can give. The most urgent posts are at the top. No money changes hands here.', 'Pilih barang yang bisa Anda beri. Posko paling mendesak ada di atas. Tidak ada uang yang berpindah di sini.') },
-    { art: <ArtOfficer />, title: t('2. The post confirms', '2. Posko mengonfirmasi'), body: t('An officer calls or messages you to agree on delivery. Your pledge moves to "Confirmed".', 'Petugas menelepon atau mengirim pesan untuk menyepakati pengiriman. Status berubah menjadi "Dikonfirmasi".') },
-    { art: <ArtTruck />, title: t('3. Send or hand it over', '3. Kirim atau antar barang'), body: t('The status becomes "On the way", then "Received" when it reaches the post.', 'Status menjadi "Dalam perjalanan", lalu "Diterima posko" saat sampai.') },
-    { art: <ArtTrack />, title: t('4. Track until it is distributed', '4. Lacak sampai disalurkan'), body: t('Keep your tracking code (AR-xxxxxx). Enter it below at any time to see each step, up to "Distributed" to crews and residents.', 'Simpan kode lacak Anda (AR-xxxxxx). Masukkan di bawah kapan saja untuk melihat tiap tahap sampai "Disalurkan" ke regu dan warga.') },
+    { art: 'gift' as StickerName, title: t('1. Pick a post and pledge', '1. Pilih posko dan janjikan'), body: t('Choose what you can give. The most urgent posts are at the top. No money changes hands here.', 'Pilih barang yang bisa Anda beri. Posko paling mendesak ada di atas. Tidak ada uang yang berpindah di sini.') },
+    { art: 'chat-check' as StickerName, title: t('2. The post confirms', '2. Posko mengonfirmasi'), body: t('An officer calls or messages you to agree on delivery, then presses Confirm.', 'Petugas menelepon atau mengirim pesan untuk menyepakati pengiriman, lalu menekan Konfirmasi.') },
+    { art: 'box-moving' as StickerName, title: t('3. The rest completes itself', '3. Tahap berikutnya otomatis'), body: t('Once confirmed, "On the way", "Received" and "Distributed" are filled in at once. No waiting for more updates.', 'Setelah dikonfirmasi, "Dalam perjalanan", "Diterima posko", dan "Disalurkan" langsung terisi. Tidak perlu menunggu pembaruan lagi.') },
+    { art: 'party' as StickerName, title: t('4. See it delivered', '4. Lihat sampai disalurkan'), body: t('Enter your tracking code (AR-xxxxxx) below. Every step shows a time, up to "Distributed" to crews and residents.', 'Masukkan kode lacak Anda (AR-xxxxxx) di bawah. Tiap tahap punya waktu, sampai "Disalurkan" ke regu dan warga.') },
   ];
 
   const goals: GuideGoal[] = [
@@ -171,19 +174,19 @@ export default function BantuView() {
     <div className="min-h-dvh bg-paper">
       <div className="grad-canopy">
         <SiteHeader />
-        <section className="mx-auto max-w-[1200px] px-4 pb-12 pt-8 sm:px-6">
+        <section className="mx-auto flex max-w-[1200px] flex-col items-center px-4 pb-12 pt-8 text-center sm:px-6">
           <p className="text-sm font-semibold text-leaf">{t('Give help', 'Bantu')}</p>
           <h1 className="mt-2 max-w-[760px] text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl">
             {t('Send help to the posts closest to the fires.', 'Kirim bantuan ke posko yang paling dekat dengan api.')}
           </h1>
-          <dl className="mt-8 grid max-w-[860px] grid-cols-2 gap-3 sm:grid-cols-4">
+          <dl className="mt-8 grid w-full max-w-[860px] grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               [t('Active posts', 'Posko aktif'), data ? fmt(data.campaigns.length) : '-'],
               [t('Needs pledged', 'Kebutuhan dijanjikan'), data ? `${overall}%` : '-'],
               [t('Already delivered', 'Sudah disalurkan'), data ? `${overallDone}%` : '-'],
               [t('Pledges', 'Komitmen'), data ? fmt(totalDonors) : '-'],
             ].map(([k, v]) => (
-              <div key={k} className="glass rounded-[16px] p-4">
+              <div key={k} className="rounded-[16px] bg-card p-4 shadow-card">
                 <dt className="text-xs text-ink-3">{k}</dt>
                 <dd className="num mt-1 text-2xl font-bold text-ink">{v}</dd>
               </div>
@@ -200,8 +203,10 @@ export default function BantuView() {
           </h2>
           <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {flow.map((f) => (
-              <li key={f.title} className="glass overflow-hidden rounded-[20px]">
-                {f.art}
+              <li key={f.title} className="overflow-hidden rounded-[20px] bg-card shadow-card">
+                <div className="grid h-40 place-items-center bg-[linear-gradient(180deg,var(--color-sunken),var(--color-card))]">
+                  <Sticker name={f.art} size={120} />
+                </div>
                 <div className="p-4">
                   <p className="font-semibold text-ink">{f.title}</p>
                   <p className="mt-1 text-sm leading-6 text-ink-2">{f.body}</p>

@@ -84,9 +84,9 @@ export default function PetaSections({
         {[
           { href: '#prioritas', icon: <IconPin size={20} />, title: t('Priority incidents', 'Kejadian prioritas'), body: t(`${urgent} need action now`, `${urgent} perlu ditangani sekarang`), cls: 'grad-sun' },
           { href: '/lapor', icon: <IconAlert size={20} />, title: t('Report a fire', 'Lapor api'), body: t('Send a photo from the field', 'Kirim foto dari lapangan'), cls: 'grad-fire' },
-          { href: '/bantu', icon: <IconHand size={20} />, title: t('Give help', 'Bantu'), body: t('Masks, water, food, pumps', 'Masker, air, makanan, pompa'), cls: 'bg-white text-[#0b1d15]' },
+          { href: '/bantu', icon: <IconHand size={20} />, title: t('Give help', 'Bantu'), body: t('Masks, water, food, pumps', 'Masker, air, makanan, pompa'), cls: 'bg-forest-100 text-forest-800' },
         ].map((a) => (
-          <Link key={a.href} href={a.href} className="glass group flex items-center gap-4 rounded-[20px] p-4 hover:bg-white/10">
+          <Link key={a.href} href={a.href} className="group flex items-center gap-4 rounded-[20px] bg-card p-4 shadow-card transition-shadow hover:shadow-float">
             <span className={`grid size-12 shrink-0 place-items-center rounded-full ${a.cls}`}>{a.icon}</span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold text-ink">{a.title}</span>
@@ -114,7 +114,7 @@ export default function PetaSections({
         </div>
 
         {ranked.length === 0 ? (
-          <p className="glass mt-6 rounded-[16px] p-5 text-ink-2">{t('No incidents in the selected time window.', 'Tidak ada kejadian pada rentang waktu ini.')}</p>
+          <p className="mt-6 rounded-[16px] bg-card p-5 text-ink-2 shadow-card">{t('No incidents in the selected time window.', 'Tidak ada kejadian pada rentang waktu ini.')}</p>
         ) : (
           <ol className="mt-6 space-y-2">
             {list.map((i, k) => {
@@ -123,7 +123,7 @@ export default function PetaSections({
               const members = visible.filter((h) => h.incident === i.id);
               const fresh = now - Date.parse(i.firstSeen) < 12 * HOUR;
               return (
-                <li key={i.id} className="glass grid gap-4 rounded-[20px] p-4 md:grid-cols-[56px_1.4fr_1fr_auto] md:items-center">
+                <li key={i.id} className="grid gap-4 rounded-[20px] bg-card p-4 shadow-card md:grid-cols-[56px_1.4fr_1fr_auto] md:items-center">
                   <div className="flex items-center gap-3 md:block">
                     <span className="num block text-3xl font-bold text-ink">{k + 1}</span>
                     <span className="num text-xs text-ink-3 md:block">{p}/100</span>
@@ -131,7 +131,7 @@ export default function PetaSections({
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${lv.cls}`}>{t(lv.en, lv.id)}</span>
-                      {fresh && <span className="rounded-full bg-[#b3261e] px-2.5 py-0.5 text-[11px] font-bold text-white">{t('New', 'Baru')}</span>}
+                      {fresh && <span className="rounded-full on-color bg-[#b3261e] px-2.5 py-0.5 text-[11px] font-bold text-white">{t('New', 'Baru')}</span>}
                       <p className="text-lg font-semibold text-ink">{i.province}</p>
                     </div>
                     <p className="num mt-1 text-sm text-ink-2">
@@ -156,10 +156,10 @@ export default function PetaSections({
                     <Link href={simHref(i, members)} className="grad-sun rounded-full px-3.5 py-2 text-sm font-bold hover:brightness-105">
                       {t('Simulate', 'Simulasikan')}
                     </Link>
-                    <Link href={`/bantu?prov=${encodeURIComponent(i.province)}`} className="rounded-full bg-white px-3.5 py-2 text-sm font-semibold text-[#0b1d15] hover:bg-[#eef6e4]">
+                    <Link href={`/bantu?prov=${encodeURIComponent(i.province)}`} className="rounded-full border border-line-strong px-3.5 py-2 text-sm font-semibold text-ink hover:bg-white/10">
                       {t('Send help', 'Kirim bantuan')}
                     </Link>
-                    <Link href={`/lapor?lokasi=${i.lat.toFixed(5)},${i.lon.toFixed(5)}`} className="grad-fire rounded-full px-3.5 py-2 text-sm font-bold hover:brightness-110">
+                    <Link href={`/lapor?lokasi=${i.lat.toFixed(5)},${i.lon.toFixed(5)}`} className="rounded-full border border-line-strong px-3.5 py-2 text-sm font-semibold text-ember hover:bg-ember-soft">
                       {t('Report', 'Lapor')}
                     </Link>
                   </div>

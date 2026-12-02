@@ -63,9 +63,9 @@ export default async function Home() {
   ];
 
   const sdgs = [
-    { n: '11', color: '#f99d26', label: t('Resilient communities', 'Komunitas tangguh') },
-    { n: '13', color: '#3f7e44', label: t('Climate action', 'Aksi iklim') },
-    { n: '15', color: '#56c02b', label: t('Life on land', 'Ekosistem daratan') },
+    { n: '11', label: t('Sustainable cities and communities', 'Kota dan permukiman berkelanjutan'), why: t('Warns villages early and guides help to the posts that need it.', 'Memperingatkan desa lebih awal dan mengarahkan bantuan ke posko yang membutuhkan.') },
+    { n: '13', label: t('Climate action', 'Penanganan perubahan iklim'), why: t('Peat fires release huge amounts of carbon; stopping them early cuts emissions.', 'Kebakaran gambut melepas karbon sangat besar; menghentikannya lebih awal menekan emisi.') },
+    { n: '15', label: t('Life on land', 'Ekosistem daratan'), why: t('Protects peat forests and the wildlife that lives in them.', 'Melindungi hutan gambut dan satwa di dalamnya.') },
   ];
 
   const data = ['NASA FIRMS', 'Open-Meteo', 'OpenStreetMap', 'Esri', 'Gemini', t('Citizen photos', 'Foto warga')];
@@ -211,16 +211,21 @@ export default async function Home() {
             </ul>
           </div>
 
-          <ul className="mt-10 flex flex-wrap gap-3" aria-label={t('Sustainable Development Goals', 'Tujuan Pembangunan Berkelanjutan')}>
+          <ul className="mt-10 grid gap-4 sm:grid-cols-3" aria-label={t('Sustainable Development Goals', 'Tujuan Pembangunan Berkelanjutan')}>
             {sdgs.map((g) => (
-              <li key={g.n} className="flex items-center gap-3 rounded-full bg-card py-2 pl-2 pr-5 shadow-card">
-                <span className="num grid size-9 place-items-center rounded-full text-sm font-extrabold text-white" style={{ background: g.color }}>
-                  {g.n}
+              <li key={g.n} className="flex items-start gap-4 rounded-[20px] bg-card p-4 shadow-card">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/img/sdg/sdg-${g.n}.svg`} alt={`SDG ${g.n}: ${g.label}`} width={88} height={88} className="size-[88px] shrink-0 rounded-[8px]" />
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-ink">
+                    SDG {g.n}: {g.label}
+                  </span>
+                  <span className="mt-1 block text-sm leading-6 text-ink-2">{g.why}</span>
                 </span>
-                <span className="text-sm font-semibold text-ink-2">{g.label}</span>
               </li>
             ))}
           </ul>
+          <p className="mt-2 text-xs text-ink-3">{t('SDG icons: United Nations.', 'Ikon SDG: Perserikatan Bangsa-Bangsa.')}</p>
         </section>
 
         {/* Data */}
